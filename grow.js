@@ -1,3 +1,4 @@
+import { RELICS } from './relic.js';
 // How an heir grows. Eight stages in the life of a star; each holds its level under a seal until a trial breaks it.
 export const RANKS = [
   { n: 'غبار', cap: 5, c: '#b9b3a6' }, { n: 'حصاة', cap: 10, c: '#7fd0c4' }, { n: 'جمرة', cap: 16, c: '#ff7a45' }, { n: 'نيزك', cap: 22, c: '#ff4a5c' },
@@ -16,22 +17,22 @@ export const LADDER = [
   { id: 'five', lv: 7, k: 'move', n: 'الضربات الخمس', s: 'تكتمل سلسلتك: الخامسة تُطيّرهم.', ic: 'fist' },
   { id: 'dive', lv: 8, k: 'move', n: 'هبوط النيزك', s: 'اضرب من علوٍّ لتسقط فوقهم وتشقّ الأرض.', ic: 'down' },
   { id: 'snatch', lv: 9, k: 'skill', n: 'خطفة الشهاب', s: 'تخترق الصفّ كالبرق وتجرح كلّ من في طريقك.', ic: 'dash', cd: 8, en: 15 },
-  { id: 'form1', rk: 2, k: 'form', n: 'التحوّل الأوّل', s: 'قوّتك ×1.6، وضرباتك تُحرق. اشحن النواة ثمّ اضغط «تحوَّل» واختر الهيئة.', ic: 'form' },
+  { id: 'form1', rk: 2, k: 'form', n: 'التحوّل الأوّل', s: 'قوّتك ×1.6، وسرعتك +12%، وضرباتك تُحرق، وقد يخطئك العدوّ من تلقاء نفسك. اشحن النواة ثمّ اضغط «تحوَّل» واختر الهيئة.', ic: 'form' },
   { id: 'shield', lv: 14, k: 'skill', n: 'درع النجم', s: 'قشرةٌ من ضوء تتلقّى الضربات عنك.', ic: 'shield', cd: 24, en: 25 },
   { id: 'ult', lv: 13, k: 'move', n: 'الضربة القاضية', s: 'اضرب حتّى يمتلئ الإطار ثمّ اضغط «القاضية».', ic: 'ult' },
   { id: 'wind', lv: 18, k: 'pass', n: 'أجنحة الريح', s: 'تطير أسرع، وتتعب أقلّ.', ic: 'fly' },
   { id: 'mend', lv: 17, k: 'pass', n: 'خيط النور', s: 'كلّ عدوٍّ يسقط يردّ إليك شيئًا من صحّتك.', ic: 'heart' },
   { id: 'rain', lv: 19, k: 'skill', n: 'مطر الشهب', s: 'تنادي السماء فتسقط شهبها على خصومك.', ic: 'rain', cd: 22, en: 40 },
   { id: 'twin', lv: 24, k: 'pass', n: 'الطلقة المثلّثة', s: 'كلّ طلقةٍ تصير ثلاثًا.', ic: 'shot' },
-  { id: 'form2', rk: 4, k: 'form', n: 'التحوّل الثاني', s: 'قوّتك ×2.4، وبرقٌ يقفز بين خصومك. تتنقّل بين هيئاتك متى شئت.', ic: 'form' },
+  { id: 'form2', rk: 4, k: 'form', n: 'التحوّل الثاني', s: 'قوّتك ×2.4، وسرعتك +25%، ومراوغتك أخفّ وأطول، وبرقٌ يقفز بين خصومك. تتنقّل بين هيئاتك متى شئت.', ic: 'form' },
   { id: 'revive', lv: 26, k: 'pass', n: 'قلبٌ لا ينطفئ', s: 'حين تسقط تنهض مرّةً واحدة كلّ أربع دقائق.', ic: 'heart' },
-  { id: 'form3', rk: 5, k: 'form', n: 'التحوّل الثالث', s: 'قوّتك ×3.4، وضربتك تصيب كلّ من حولك وتجذبهم.', ic: 'form' },
+  { id: 'form3', rk: 5, k: 'form', n: 'التحوّل الثالث', s: 'قوّتك ×3.4، وسرعتك +38%، وتختفي لحظةً حين تراوغ، وضربتك تصيب كلّ من حولك وتجذبهم.', ic: 'form' },
   { id: 'rift', lv: 33, k: 'skill', n: 'صدع الأرض', s: 'تضرب الأرض فينشقّ أمامك صدعٌ من ضوء يرفع كلّ من عليه.', ic: 'down', cd: 14, en: 30 },
   { id: 'flurry', lv: 38, k: 'skill', n: 'عاصفة القبضات', s: 'تختفي وتظهر حول خصمك عشر مرّات، وفي كلّ مرّةٍ ضربة.', ic: 'fist', cd: 18, en: 35 },
   { id: 'zero', rk: 6, k: 'skill', n: 'لحظة الصفر', s: 'يتجمّد الزمن حولك، وتبقى وحدك تتحرّك.', ic: 'clock', cd: 45, en: 45 },
   { id: 'echo', lv: 48, k: 'pass', n: 'صدى الضوء', s: 'المراوغة المثالية تطلق نبضةً من مكانك.', ic: 'pulse' },
-  { id: 'form4', rk: 7, k: 'form', n: 'وارث الشهب', s: 'قوّتك ×5، وشهابٌ يسقط مع كلّ ضربةٍ ثقيلة. لم يبلغها أحدٌ قبلك.', ic: 'form' }];
-export const LAD = Object.fromEntries(LADDER.map(e => [e.id, e]));
+  { id: 'form4', rk: 7, k: 'form', n: 'وارث الشهب', s: 'قوّتك ×5، وسرعتك +55%، وشهابٌ يسقط مع كلّ ضربةٍ ثقيلة. لم يبلغها أحدٌ قبلك.', ic: 'form' }];
+export const LAD = Object.fromEntries([...LADDER, ...RELICS].map(e => [e.id, e]));
 export const HONE = [0, 12, 35, 80, 160]; // uses needed for each degree of mastery
 export const degree = n => { let d = 1; for (let i = 1; i < HONE.length; i++) if ((n || 0) >= HONE[i]) d = i + 1; return d; };
 export const rankOf = lv => { const i = RANKS.findIndex(r => lv <= r.cap); return i < 0 ? RANKS.length - 1 : i; };
