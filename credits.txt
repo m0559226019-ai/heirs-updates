@@ -1,0 +1,11 @@
+Heirs of the Meteors / ورثة الشهب - sound credits
+
+The score, the ambience and the magic tones are the game's own.
+Recorded material, cut, mixed and reshaped:
+- Battle cries: Xonotic (player voices), GPL v2 or later - https://xonotic.org
+- Impacts, blasts, footsteps, beasts: Veloren, GPL v3 - https://veloren.net
+- Impacts, explosions, electricity: tgstation, CC BY-SA 3.0 - https://github.com/tgstation/tgstation
+- Impacts, explosions: Space Station 14, mostly CC BY-SA 3.0 (see the attributions there) - https://github.com/space-wizards/space-station-14
+The changed recordings stay under the licences of their sources.
+The heroes' spoken lines are machine-generated speech (Supertonic 3, Open RAIL-M).
+Instrument bank of the score: GeneralUser GS by S. Christian Collins.

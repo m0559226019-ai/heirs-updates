@@ -1,0 +1,60 @@
+// Ground, grass, flowers and water: one family of shaders for the open world and the arenas.
+import * as T from 'three';
+import { GX, share, NOISE, HAZE, SHADE } from './gfx.js';
+import { SURF, SURF_GL, LITE } from './toonmat.js';
+import { SK } from './sky.js';
+const C = c => ({ value: new T.Color(c) });
+/* attributes: color (what grows or lies here), w1 (path, sand, snow, paving), ao */
+export const groundMat = (o = {}) => new T.ShaderMaterial({ defines: o.tile ? { TILE: 1 } : {}, uniforms: share({ surf: SURF, dirt: C(o.dirt || '#c79c6c'), rockC: C(o.rock || '#8c7a68'), slab: C(o.slab || '#cbb896'), ctr: { value: o.ctr || new T.Vector3(0, 0, -1) } }),
+  vertexShader: `attribute vec3 color;attribute vec4 rk,w1;attribute float ao;varying vec3 wp,vN,vCo,vR;varying vec4 vW;varying float vA,vP;void main(){vec4 q=modelMatrix*vec4(position,1.);wp=q.xyz;vN=normal;vCo=pow(color,vec3(2.2));vR=pow(rk.rgb,vec3(2.2));vP=rk.a;vW=w1;vA=ao;gl_Position=projectionMatrix*viewMatrix*q;}`,
+  fragmentShader: `${NOISE}${SURF_GL}${HAZE}${SHADE}${LITE}uniform vec3 dirt,slab,ctr;varying vec3 wp,vN,vCo,vR;varying vec4 vW;varying float vA,vP;
+  #define LY(l,s) textureLod(surf,vec3(p*(s),l),ld+log2(s))
+  void main(){vec3 N=normalize(vN),N0=N;vec2 p=wp.xz;vec2 q1=dFdx(p),q2=dFdy(p);float l1=dot(q1,q1),l2=dot(q2,q2),ld=10.+.5*log2(mix(min(l1,l2),max(l1,l2),.42)+1e-9);vec3 tc=cameraPosition-wp;float z=length(tc);vec4 n1=texture2D(nz,p*.0123),n2=texture2D(nz,p*.094);float near=1.-smoothstep(26.,130.,z);
+    vec3 b=vCo*(.86+.30*n1.r)*(.95+.12*n2.r);vec2 bn=vec2(0.);float pt=.5;float g=1.,sa=smoothstep(.30,.62,vW.y+(n2.g-.5)*.5),sn=smoothstep(.30,.62,vW.z+(n2.g-.5)*.5);g=max(0.,1.-sa-sn);vec4 t=vec4(.5,.5,0.,0.);
+    if(g>.01){vec4 s=LY(0.,.205);b=mix(b,b*mix(vec3(.84,.96,.92),vec3(1.16,1.05,.76),s.a),g*.8);t+=vec4((s.rg-.5)*.7,s.b,0.)*g;}if(sa>.01){vec4 s=LY(3.,.15);t+=vec4((s.rg-.5)*1.1,s.b*.9+.05,0.)*sa;}if(sn>.01){vec4 s=LY(4.,.085);t+=vec4((s.rg-.5)*1.2,s.b*.8+.06,0.)*sn;}
+    // trodden ways have their own ragged edge, not the edge of the grid
+    float ph=vW.x;if(ph>.04){float e=smoothstep(.36,.60,ph*1.05+(n2.g-.5)*.55+(n1.g-.5)*.35);if(e>.01){vec4 s=LY(1.,.20);vec3 dc=mix(dirt,vCo*1.35+.02,vP)*(.90+.25*n1.g);dc=mix(dc,dc*vec3(1.05,1.10,1.18),s.a*.7);float sl=vW.w;if(sl>.05){float q=smoothstep(.35,.60,sl+(n2.r-.5)*.5);vec4 f=LY(10.,.17);
+          #ifdef TILE
+          float cr=length(p-ctr.xy);if(cr<ctr.z){vec4 k=textureLod(surf,vec3((p-ctr.xy)*.36,11.),ld-1.47);f=mix(f,k,smoothstep(ctr.z,ctr.z-.12,cr));vec3 tl=mix(vec3(.03,.16,.24),vec3(.72,.55,.30),smoothstep(.3,.9,k.a));dc=mix(dc,mix(slab,tl,.85*smoothstep(ctr.z,ctr.z-.12,cr)),q);}else
+          #endif
+          dc=mix(dc,mix(dc*.80,mix(slab,vCo*2.+.04,vP*.6)*mix(vec3(.88,.94,1.05),vec3(1.10,1.02,.90),f.a),smoothstep(.05,.45,f.a)),q);s=mix(s,f,q);}b=mix(b,dc,e);t=mix(t,vec4(.5+(s.rg-.5)*1.25,s.b,0.),e);}}
+    float rk=smoothstep(.86,.70,N0.y+(n2.r-.5)*.16);N=normalize(N0+vec3(t.x-.5,0.,t.y-.5)*2.*(.35+.65*near));float pa=t.z;if(rk>.01){vec3 q=N0;vec4 s=tri(wp,q,2.,mix(1.0,.18,1.-near));vec3 rc=vR*mix(vec3(.88,.94,1.06),vec3(1.10,1.0,.90),s.a)*(.84+.34*n1.r);rc=mix(rc,vCo*1.05,smoothstep(.62,.80,N0.y+(s.b-.5)*.5)*.45);b=mix(b,rc,rk);N=normalize(mix(N,q,rk));pa=mix(pa,s.b,rk);}
+    b*=mix(1.,.22+pa*1.56,(.40-.28*rk)*(1.-near)+near);float nl=dot(N,sun)-(1.-vA)*.35,sh=shade(wp,N0)*(1.-cloudS(p)),lit=smoothstep(-.14,.34,nl)*sh;vec3 col=b*amb(N,vA)+b*sunC*(.60+.40*clamp(nl,0.,1.))*lit;
+    if(sn>.2){float sp=smoothstep(.90,1.,texture2D(nz,p*.9).a)*near;col+=sunC*sp*sh*sn*.7*pow(max(dot(reflect(-tc/z,N),sun),0.),3.);}
+    gl_FragColor=vec4(haze(col,wp),1.);}` });
+
+const UVF = `uniform sampler2D hT,cT;uniform vec4 map;vec2 gu(vec2 p){return (p+map.x)*map.y+map.z;}`;
+/* tufts of blades that follow the camera. hT: height, how much grows; cT: ground colour */
+export const makeMeadow = o => { const G = new T.Group(), rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(77), U = share({ hT: { value: o.hT }, cT: { value: o.cT }, map: { value: new T.Vector4(...o.map) }, pl: { value: new T.Vector3() }, ct: { value: new T.Vector2() }, tipC: C(o.tip || '#d8e87a'), A: { value: 0 }, fl0: C('#ffffff'), fl1: C('#ffd35c'), fl2: C('#ff8fae') });
+  const field = (n, A, per, geo, vs, fs) => { const g = new T.InstancedBufferGeometry(); for (const k in geo) if (k !== 'i') g.setAttribute(k, new T.BufferAttribute(new Float32Array(geo[k][1]), geo[k][0])); g.setIndex(geo.i); const io = new Float32Array(n * 4), jo = new Float32Array(n * 2); for (let i = 0; i < n;) { const cx = rnd() * A, cz = rnd() * A, s = rnd(), m = Math.min(n - i, per > 1 ? per - 2 + (rnd() * 5 | 0) : 1); for (let j = 0; j < m; j++, i++) { const an = (j + rnd() * .7) / m * 6.283, r = per > 1 ? .03 + rnd() * .16 : 0; io[i * 4] = cx + Math.cos(an) * r; io[i * 4 + 1] = cz + Math.sin(an) * r; io[i * 4 + 2] = per > 1 ? an + (rnd() - .5) * .9 : rnd() * 6.283; io[i * 4 + 3] = .55 + .45 * rnd() * (.6 + .4 * s); jo[i * 2] = s; jo[i * 2 + 1] = rnd(); } }
+    // shuffled, so drawing fewer of them thins the field evenly
+    for (let i = n - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; for (let k = 0; k < 4; k++) { const t = io[i * 4 + k]; io[i * 4 + k] = io[j * 4 + k]; io[j * 4 + k] = t; } for (let k = 0; k < 2; k++) { const t = jo[i * 2 + k]; jo[i * 2 + k] = jo[j * 2 + k]; jo[j * 2 + k] = t; } }
+    g.setAttribute('o', new T.InstancedBufferAttribute(io, 4)); g.setAttribute('j', new T.InstancedBufferAttribute(jo, 2)); g.instanceCount = n; const m = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...U, A: { value: A } }, vertexShader: vs, fragmentShader: fs })); m.frustumCulled = false; m.userData.n = n; G.add(m); return m; };
+  const HEAD = `attribute vec4 o;attribute vec2 j;uniform vec3 pl,tipC,skyA,gndA,sunC,wind;uniform vec2 ct;uniform float A;varying vec3 c;varying vec3 wp;${NOISE}uniform vec3 sun;${SHADE}${UVF}
+    float sun1(vec3 w){vec3 q=(sMS*vec4(w,1.)).xyz;vec2 e=abs(q.xy-.5);float s=max(e.x,e.y)>.49?1.:texture(sS,q);return s*shadeD(w)*(1.-cloudS(w.xz));}`, FS = `varying vec3 c;varying vec3 wp;${HAZE}void main(){gl_FragColor=vec4(haze(c,wp),1.);}`;
+  const blade = far => `${HEAD}
+    void main(){vec2 w=mod(o.xy-ct+A*.5,A)-A*.5+ct;vec4 h=textureLod(hT,gu(w),0.);float ds=distance(w,ct),am=h.g,cd=distance(w,cameraPosition.xz);vec4 n1=textureLod(nz,w*.0123,0.),n2=textureLod(nz,w*.061,0.);
+      float k=smoothstep(A*.5,A*.5-${far ? '10' : '5'}.,ds)*step(j.y*.80+.05,am)*smoothstep(.5,1.6,cd)${far ? '*smoothstep(11.,15.,ds)' : ''};if(k<.02){gl_Position=vec4(2.,2.,2.,1.);return;}
+      float sz=(.17+.34*o.w)*k*(.62+.50*am)*(.55+.95*n2.r);vec3 p=position;float y=p.y,gust=textureLod(nz,w*.021-time*wind.xz*.035,0.).r,sw=(gust-.42)*1.5+sin(time*3.1+w.x*1.3+o.z)*.07;
+      float a=o.z;vec2 out2=vec2(cos(a),sin(a));p.x*=${far ? '2.4' : '1.'};vec3 q=vec3(-out2.y*p.x,y*sz,out2.x*p.x);q.xz+=out2*y*y*sz*(.34+.30*j.x);q.xz+=wind.xz*y*y*sz*sw*.85;
+      vec2 aw=w-pl.xz;float dp=length(aw),pu=smoothstep(1.15,.15,dp)*step(abs(h.r-pl.y),1.6);q.xz+=aw/(dp+.001)*pu*y*.42;q.y*=1.-pu*.55;wp=vec3(w.x+q.x,h.r-.03+q.y,w.y+q.z);
+      vec3 g=textureLod(cT,gu(w),0.).rgb*(.86+.30*n1.r),tip=mix(g*vec3(1.30,1.24,.92),tipC*(.30+.55*dot(g,vec3(.4,.5,.1))*2.),.30+.35*n2.g);vec3 b=mix(g*.90,tip,y*(.35+.65*y));b*=.92+.16*o.w;
+      float s=sun1(vec3(w.x,h.r+.25,w.y));vec3 am2=mix(gndA,skyA,.86)*(.80+.20*y);c=b*am2+b*sunC*s*(.86+.10*y+.22*max(0.,sw)*y);c+=b*sunC*s*pow(max(dot(normalize(wp-cameraPosition),sun),0.),4.)*y*.8;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`;
+  const near = field(o.near || 26000, 30, 7, { position: [3, [-.013, 0, 0, .013, 0, 0, -.011, .45, 0, .011, .45, 0, 0, 1, 0]], i: [0, 1, 2, 2, 1, 3, 2, 3, 4] }, blade(0), FS), far = field(o.far || 26000, 74, 5, { position: [3, [-.016, 0, 0, .016, 0, 0, 0, 1, 0]], i: [0, 1, 2] }, blade(1), FS);
+  // flowers: a stem and five petals, growing in drifts
+  const P = [], K = [], I = []; { const v = (x, y, z, k) => { P.push(x, y, z); K.push(k); return P.length / 3 - 1; }; const a = v(-.006, 0, 0, 0), b = v(.006, 0, 0, 0), c = v(0, .96, 0, .1); I.push(a, b, c); const m = v(0, 1, 0, .5); for (let i = 0; i < 5; i++) { const t = i * 1.2566, s = .50, x = (q, r, h) => v(Math.cos(q) * r, h, Math.sin(q) * r, 1); const l = x(t - s, .040, 1.022), r = x(t + s, .040, 1.022), e = x(t, .064, 1.016); I.push(m, l, r, l, e, r); } }
+  const flowers = field(o.flowers || 1100, 46, 1, { position: [3, P], k: [1, K], i: I }, `attribute float k;uniform vec3 fl0,fl1,fl2;${HEAD}
+    void main(){vec2 w=mod(o.xy-ct+A*.5,A)-A*.5+ct;vec4 h=textureLod(hT,gu(w),0.),n=textureLod(nz,w*.034+.31,0.);float ds=distance(w,ct),f=smoothstep(A*.5,A*.5-8.,ds)*step(.45,h.g)*smoothstep(.50,.62,n.r)*smoothstep(.6,1.8,distance(w,cameraPosition.xz));if(f<.05){gl_Position=vec4(2.,2.,2.,1.);return;}
+      vec3 p=position;float H=(.24+.26*j.y)*f;p.xz*=.85+.5*j.x;p.y=p.y>.9?H+(p.y-1.):p.y*H;float ca=cos(o.z),sa=sin(o.z);p.xz=vec2(p.x*ca-p.z*sa,p.x*sa+p.z*ca);float gust=textureLod(nz,w*.021-time*wind.xz*.035,0.).r;p.xz+=wind.xz*(gust-.4)*.22*p.y/H*H;wp=vec3(w.x+p.x,h.r+p.y,w.y+p.z);vec3 g=textureLod(cT,gu(w),0.).rgb;float q=fract(n.g*7.+j.x*.6);vec3 pe=q<.4?fl0:q<.72?fl1:fl2;vec3 b=k<.3?g*.9:k<.7?vec3(.95,.62,.12):pe*(.80+.25*j.y);float s=sun1(vec3(w.x,h.r+.3,w.y));c=b*mix(gndA,skyA,.8)+b*sunC*s*.92;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`, FS);
+  return { G, U, near, far, flowers, set(k) { near.geometry.instanceCount = near.userData.n * k | 0; far.geometry.instanceCount = far.userData.n * k | 0; flowers.geometry.instanceCount = flowers.userData.n * Math.min(1, k * 1.2) | 0; far.visible = k > .3; }, update(p, cam) { U.pl.value.copy(p); cam.getWorldDirection(V1); V1.y = 0; V1.normalize(); U.ct.value.set(p.x + V1.x * 9, p.z + V1.z * 9); for (const m of [near, far, flowers]) { m.material.uniforms.pl = U.pl; m.material.uniforms.ct.value = U.ct.value; } } }; };
+const V1 = new T.Vector3();
+
+/* sea and lakes: moving ripples from the shared noise, colour by depth, soft foam at the shore */
+export const makeWater = o => { const g = new T.PlaneGeometry(o.size || 2400, o.size || 2400); g.rotateX(-Math.PI / 2); const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: share({ hT: { value: o.hT }, cT: { value: o.cT }, map: { value: new T.Vector4(...o.map) }, top: SK.top, mid: SK.mid, low: SK.low, shal: C(o.shal || '#5fd6c4'), deep: C(o.deep || '#0f4f7c') }),
+  vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader: `${NOISE}${HAZE}${SHADE}uniform vec3 top,mid,low,shal,deep,sunC,skyA;varying vec3 w;${UVF}
+  void main(){vec2 u=gu(w.xz);float d=u.x<0.||u.y<0.||u.x>1.||u.y>1.?9.:w.y-texture2D(hT,u).r;if(d<-.4)discard;vec3 tc=cameraPosition-w;float z=length(tc);vec3 V=tc/z;vec2 a=texture2D(nz,w.xz*.021+vec2(time*.010,time*.006)).rg,b=texture2D(nz,w.xz*.047-vec2(time*.013,-time*.009)).gr,e=texture2D(nz,w.xz*.13+vec2(-time*.021,time*.017)).rg;
+    vec2 g=(a+b-1.)*.62+(e-.5)*.34;float calm=smoothstep(0.,2.4,d),far=exp(-z*.011);vec3 N=normalize(vec3(g.x*.42*far*(.35+.65*calm),1.,g.y*.42*far*(.35+.65*calm)));float nv=max(dot(V,N),0.),fr=.03+.97*pow(1.-nv,5.),sh=shadeS(w)*(1.-cloudS(w.xz));vec3 lit=skyA*.62+sunC*.62*sh;
+    vec3 col=mix(shal,deep,1.-exp(-max(d,0.)*.34))*lit;float ca=smoothstep(.10,.0,abs(a.x+e.y*.5-.75))*exp(-d*.7);col+=vec3(.6,.8,.65)*ca*.35*lit;col+=vec3(.04,.22,.20)*max(0.,g.x+g.y)*.6*lit;vec3 R=reflect(-V,N);R.y=abs(R.y);vec3 sk=mix(low,mid,smoothstep(-.02,.24,R.y));sk=mix(sk,top,smoothstep(.18,.8,R.y));col=mix(col,sk,clamp(fr*1.05,0.,.90));
+    float rs=max(dot(R,sun),0.);col+=sunC*(pow(rs,320.)*3.4+pow(rs,30.)*.14)*sh;float ed=d+sin(time*1.1+a.y*16.)*.12,fo=smoothstep(.16,.03,abs(ed-.36)+e.x*.20)*.8+smoothstep(.20,.02,ed+e.y*.16);fo=max(fo,smoothstep(.70,.80,b.x*.55+a.y*.5)*.20*calm);col=mix(col,vec3(1.)*lit*1.15,clamp(fo,0.,.92));
+    gl_FragColor=vec4(haze(col,w),mix(.30,.97,smoothstep(0.,1.6,d)));}` })); m.renderOrder = 1; return m; };
