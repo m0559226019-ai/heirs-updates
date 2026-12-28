@@ -111,6 +111,7 @@ export const PO = {
   reel: 'pos 0,-10,-10;hip -12,10,0;sp -16,8,0;ch -12,8,0;hd -20,16,10;aL 10,0,74;fL -30;aR -20,0,86;fR -24;gL 20;gR 20;tL -34,0,12;sL 40;kL -4;tR 14,0,16;sR 50;kR 18',
   airBrake: 'pos 0,2,0;hip -24;sp 10;ch 2;hd 8;aL -58,0,62;fL -26;wL -40;gL 5;aR -50,0,70;fR -34;wR -40;gR 5;tL -62,0,6;sL 44;kL 6;tR -40,0,10;sR 54;kR 10',
   ascend: 'pos 0,4,0;hip -4;sp -7;ch -9;hd -26;aL 14,0,15;fL -12;aR 14,0,15;fR -12;gL 75;gR 75;tL -5,0,2;sL 8;kL 56;tR 9,0,2;sR 20;kR 56',
+  s_king: 'hip 0,-16,0;sp -3,4,0;ch -5,8,0;hd 7,6,0;aL 2,0,13;fL -16;gL 25;aR 30,24,10;fR -74;gR 45;tL -8,10,7;sL 9;tR 5,-8,6;sR 4', kingW: 'pos 0,4,0;hip 0,24,0;sp -8,8,0;ch -12,10,0;hd -4,-26,0;aL -20,0,46;fL -40;gL 20;aR -168,0,22;fR -34;gR 10;tL -14,6,10;sL 22;tR 8,-4,8;sR 12;kR 24', kingH: 'pos 0,-8,8;hip 6,-26,0;sp 16,-10,0;ch 12,-14,0;hd -14,34,0;aL 24,0,40;fL -50;gL 40;aR -78,10,6;fR -8;gR 0;tL -44,0,8;sL 46;tR 30,0,10;sR 18;kR 34', kingR: 'pos 0,2,0;sp -14;ch -18;hd -26;aL -34,20,72;fL -58;gL 70;aR -34,20,72;fR -58;gR 70;tL -8,14,16;sL 18;tR -4,14,16;sR 18',
   sink: 'hip 4;sp 2;ch -4;hd 18;aL -14,0,58;fL -26;aR -14,0,58;fR -26;gL 15;gR 15;tL -26,0,6;sL 38;kL 30;tR 2,0,6;sR 24;kR 40',
   cruise: 'hip 62,4,0;sp -8;ch -10,-4,0;hd -46;aL -164,0,10;fL -6;gL 88;aR 22,0,22;fR -30;gR 80;tL 2,0,3;sL 8;kL 55;tR -24,0,3;sR 58;kR 50',
   look: 'pos 0,-2,0;hip 0,14,0;sp -2,10,0;ch 0,14,0;hd -6,28,0;aL -96,-40,10;fL -118;wL 10;gL 10;aR 10,0,14;fR -24;gR 40;tL -2,0,3;sL 6;tR 4,6,6;sR 10',

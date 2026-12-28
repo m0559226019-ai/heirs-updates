@@ -28,7 +28,7 @@ s.y=s.y*.5+.25;
 #endif
 vec3 F=haze(vec3(0.),w);float f=haze(vec3(1.),w).r-F.r;va=leafy(N,tc/z,s,mix(1.,shadeS(w+N*.35),.80)*(1.-cloudS(w.xz)))*f;vh=F;vz=vec2(z,s.x*.72+N.y*.26);gl_Position=projectionMatrix*viewMatrix*q;}`;
 const FR = `uniform sampler2D map,nz;varying vec2 u;varying vec3 va,vh;varying vec2 vz;
-void main(){vec4 t=texture2D(map,u);if(t.a<.42)discard;if(vz.x<5.5&&texture2D(nz,gl_FragCoord.xy/256.).a>smoothstep(1.6,5.5,vz.x))discard;
+void main(){vec4 t=texture2D(map,u);if(t.a<.42)discard;if(vz.x<8.5&&texture2D(nz,gl_FragCoord.xy/256.).a>smoothstep(2.8,8.5,vz.x))discard;
 #ifdef SNOW
 t.rgb=mix(t.rgb,vec3(.98,1.10,1.26),smoothstep(.30,.72,vz.y+(dot(t.rgb,vec3(.6))-.12)*2.2)*.94);
 #endif
