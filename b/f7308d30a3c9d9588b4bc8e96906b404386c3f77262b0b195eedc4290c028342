@@ -17,7 +17,7 @@ export const wakeUp = l => along(l, [[0, 1], [10, 1], [16, 1.26], [18, 1.46], [2
 const ease = l => Math.min(1, .58 + l * .042) * (1 + Math.max(0, l - 14) * .011); // gentle first steps, then a slow climb to match new powers
 export const mobHp = l => refAtk(l) * ease(l) * wakeUp(l) * H.hp;                 // times the monster's own number of blows (MOB.hp)
 // a blow that lands is meant to be felt: a light one takes about a tenth of his health, a heavy one a fifth
-const BITE = l => 1.3 + .55 * Math.min(1, l / 12) - .30 * Math.min(1, Math.max(0, l - 24) / 20);
+const BITE = l => 1.12 + .73 * Math.min(1, l / 12) - .30 * Math.min(1, Math.max(0, l - 24) / 20);
 export const mobDm = l => refHp(l) * Math.min(1, .55 + l * .024) * wakeDn(l) * BITE(l) * H.dm; // times the monster's own share (MOB.dm)
 export const bossHp = l => mobHp(l) * (178 + Math.min(182, l * 7));
 // blows between unequal levels

@@ -3,20 +3,22 @@
 import * as T from 'three';
 import { clock } from './toonmat.js';
 const R = Math.random, V = (x, y, z) => new T.Vector3(x, y, z), rnd = (a, b) => a + R() * (b - a), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-export const RELICS = [
-  { id: 'horn', b: 'ramk', n: 'نطحة الجبل', s: 'تلفّك صخرةٌ بقرنين، فتخترق الصفّ وتحمل من فيه أمامك.', ic: 'dash', cd: 12, en: 30, c: '#9dff6a' },
-  { id: 'coils', b: 'serpk', n: 'أفاعي الرمل', s: 'ثلاث أفاعٍ من ذهبٍ تنبثق من تحت خصومك وترفعهم.', ic: 'up', cd: 15, en: 34, c: '#ffc84a' },
-  { id: 'bast', b: 'crabk', n: 'حصن المرجان', s: 'قبّةٌ من ماءٍ وضوء تصدّ عنك وتردّ شيئًا من صحّتك، وتدفع من حولك.', ic: 'shield', cd: 26, en: 32, c: '#7dfff0' },
-  { id: 'wings', b: 'hawkk', n: 'جناحا الجمر', s: 'ينبت لك جناحان من جمر، ويمطر ريشهما خصومك.', ic: 'fly', cd: 17, en: 38, c: '#ff7a2c' },
-  { id: 'sword', b: 'shardk', n: 'سيف الشظايا', s: 'تجتمع ألف شظيّةٍ كونيّة فوقك سيفًا بنفسجيًّا بطول برج، ثمّ يهوي.', ic: 'ult', cd: 20, en: 48, c: '#b04dff' },
-  { id: 'ava', b: 'apek', n: 'قبضة الجليد', s: 'جبلٌ من جليدٍ تحمله بيدٍ واحدة وترميه، فيتجمّد من أصاب.', ic: 'down', cd: 18, en: 40, c: '#8ff0ff' },
-  { id: 'web', b: 'spidk', n: 'خيوط الفراغ', s: 'خيوطٌ تمسك بكلّ من حولك وتجمعهم في نقطةٍ واحدة… ثمّ تنهار.', ic: 'star', cd: 19, en: 40, c: '#ff4ad0' },
-  { id: 'reap', b: 'mantk', n: 'رقصة النصال', s: 'اثنا عشر نصلًا تدور حولك إعصارًا وأنت تمشي.', ic: 'pulse', cd: 18, en: 42, c: '#7fb0ff' },
+// w: found in the open world. Three lords keep an art and seldom let it go (p: the chance), the legends always leave theirs
+export const ARTS = [
+  { id: 'horn', t: 'نطحة', w: 1, p: .25, b: 'ramk', n: 'نطحة الجبل', s: 'تلفّك صخرةٌ بقرنين، فتخترق الصفّ وتحمل من فيه أمامك.', ic: 'dash', cd: 12, en: 30, c: '#9dff6a' },
+  { id: 'coils', t: 'أفاعٍ', b: 'serpk', n: 'أفاعي الرمل', s: 'ثلاث أفاعٍ من ذهبٍ تنبثق من تحت خصومك وترفعهم.', ic: 'up', cd: 15, en: 34, c: '#ffc84a' },
+  { id: 'bast', t: 'حصن', b: 'crabk', n: 'حصن المرجان', s: 'قبّةٌ من ماءٍ وضوء تصدّ عنك وتردّ شيئًا من صحّتك، وتدفع من حولك.', ic: 'shield', cd: 26, en: 32, c: '#7dfff0' },
+  { id: 'wings', t: 'جناح', w: 1, p: .25, b: 'hawkk', n: 'جناحا الجمر', s: 'ينبت لك جناحان من جمر، ويمطر ريشهما خصومك.', ic: 'fly', cd: 17, en: 38, c: '#ff7a2c' },
+  { id: 'sword', t: 'سيف', w: 1, p: .25, b: 'shardk', n: 'سيف الشظايا', s: 'تجتمع ألف شظيّةٍ كونيّة فوقك سيفًا بنفسجيًّا بطول برج، ثمّ يهوي.', ic: 'ult', cd: 20, en: 48, c: '#b04dff' },
+  { id: 'ava', t: 'جليد', b: 'apek', n: 'قبضة الجليد', s: 'جبلٌ من جليدٍ تحمله بيدٍ واحدة وترميه، فيتجمّد من أصاب.', ic: 'down', cd: 18, en: 40, c: '#8ff0ff' },
+  { id: 'web', t: 'خيوط', b: 'spidk', n: 'خيوط الفراغ', s: 'خيوطٌ تمسك بكلّ من حولك وتجمعهم في نقطةٍ واحدة… ثمّ تنهار.', ic: 'star', cd: 19, en: 40, c: '#ff4ad0' },
+  { id: 'reap', t: 'نصال', b: 'mantk', n: 'رقصة النصال', s: 'اثنا عشر نصلًا تدور حولك إعصارًا وأنت تمشي.', ic: 'pulse', cd: 18, en: 42, c: '#7fb0ff' },
   // what the four legends leave
-  { id: 'karm', b: 'kirin', lg: 1, n: 'ذراع الكيلين', s: 'ذراعه صارت ذراعك: لكماتك أقوى بالربع دائمًا. وتهوي بقبضةٍ قرمزيّةٍ عملاقة تشقّ الأرض.', ic: 'fist', cd: 16, en: 40, c: '#ff4a24' },
-  { id: 'wamid', b: 'fenix', lg: 1, n: 'نداء وميض', s: 'تنادي ابنة العنقاء عاصفة أمّها، فتنزل الصواعق على كلّ من حولك.', ic: 'fly', cd: 20, en: 44, c: '#b06cff' },
-  { id: 'dbreath', b: 'draco', lg: 1, n: 'نَفَس التنّين', s: 'حراشف التنّين تخفّف عنك كلّ ضربةٍ دائمًا. وتنفث نارًا ذهبيّةً تحرق ما أمامك.', ic: 'ult', cd: 18, en: 48, c: '#ffb02a' },
-  { id: 'azure', b: 'malik', lg: 1, n: 'النار اللازورديّة', s: 'نارٌ زرقاء تُخضع الوحوش الضعيفة فتقاتل معك مدّةً من الزمن، لكنّها تستنزف طاقتك كلّها.', ic: 'star', cd: 30, en: 95, c: '#2f95ff' }].map(e => ({ ...e, k: 'relic', rl: 1 }));
+  { id: 'karm', t: 'ذراع', w: 1, p: 1, b: 'kirin', lg: 1, n: 'ذراع الكيلين', s: 'ذراعه صارت ذراعك: لكماتك أقوى بالربع دائمًا. وتهوي بقبضةٍ قرمزيّةٍ عملاقة تشقّ الأرض.', ic: 'fist', cd: 16, en: 40, c: '#ff4a24' },
+  { id: 'wamid', t: 'وميض', w: 1, p: 1, b: 'fenix', lg: 1, n: 'نداء وميض', s: 'تنادي ابنة العنقاء عاصفة أمّها، فتنزل الصواعق على كلّ من حولك.', ic: 'fly', cd: 20, en: 44, c: '#b06cff' },
+  { id: 'dbreath', t: 'تنّين', w: 2, p: 1, b: 'draco', lg: 1, n: 'نَفَس التنّين', s: 'حراشف التنّين تخفّف عنك كلّ ضربةٍ دائمًا. وتنفث نارًا ذهبيّةً تحرق ما أمامك.', ic: 'ult', cd: 18, en: 48, c: '#ffb02a' },
+  { id: 'azure', t: 'نار', w: 2, p: 1, b: 'malik', lg: 1, n: 'النار اللازورديّة', s: 'نارٌ زرقاء تُخضع الوحوش الضعيفة فتقاتل معك مدّةً من الزمن، لكنّها تستنزف طاقتك كلّها.', ic: 'star', cd: 30, en: 95, c: '#2f95ff' }].map(e => ({ ...e, k: 'relic', rl: 1 }));
+export const RELICS = ARTS.filter(e => e.w), LUCK = (e, n) => e.p >= 1 ? 1 : Math.min(.9, e.p + (n || 0) * .12); // every time he goes home with empty hands the next chance is better
 const MAX = 230;
 export const makeRelics = ({ scene, fx, sfx, punch, bam, flash, ground, title }) => {
   const g = new T.OctahedronGeometry(1, 0).toNonIndexed(); g.computeVertexNormals();
