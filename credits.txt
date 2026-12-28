@@ -8,4 +8,5 @@ Recorded material, cut, mixed and reshaped:
 - Impacts, explosions: Space Station 14, mostly CC BY-SA 3.0 (see the attributions there) - https://github.com/space-wizards/space-station-14
 The changed recordings stay under the licences of their sources.
 The heroes' spoken lines are machine-generated speech (Supertonic 3, Open RAIL-M).
+The narrator's voice was generated with Fish Audio (official voice "Omar"), free plan, personal non-commercial use.
 Instrument bank of the score: GeneralUser GS by S. Christian Collins.
