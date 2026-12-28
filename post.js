@@ -13,7 +13,7 @@ export const makePost = (rn, scene, cam) => {
   const LIN = 'uniform vec2 nf;float lin(float d){return nf.x*nf.y/(nf.y-(nf.y-nf.x)*d);}';
   // half size: r contact shade, g open sky brightness, b distance
   const mG = pass(`uniform sampler2D tC,tD;uniform vec2 tf,px;uniform float ao,rs;varying vec2 u;${LIN}
-    vec3 P(vec2 q){float z=lin(texture2D(tD,q*rs).r);return vec3((q*2.-1.)*tf*z,-z);}
+    vec3 P(vec2 q){vec2 fp=px*.5;q=(floor(q*rs/fp)+.5)*fp;float z=lin(texture2D(tD,q).r);return vec3((q/rs*2.-1.)*tf*z,-z);}
     void main(){float d=texture2D(tD,u*rs).r;vec3 p=P(u);float z=-p.z,o=0.;
       if(ao>.5&&d<1.&&z<46.){vec3 r=P(u+vec2(px.x,0.))-p,l=p-P(u-vec2(px.x,0.)),t=P(u+vec2(0.,px.y))-p,b=p-P(u-vec2(0.,px.y));vec3 n=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(t.z)<abs(b.z)?t:b));
         float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,R=.8+z*.018;vec2 k=.5/(tf*z);

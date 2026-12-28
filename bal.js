@@ -16,7 +16,9 @@ const along = (l, T) => { for (let i = 1; i < T.length; i++) if (l <= T[i][0]) {
 export const wakeUp = l => along(l, [[0, 1], [10, 1], [16, 1.26], [22, 1.36], [30, 1.80], [42, 2.40], [55, 2.65], [66, 3.60], [80, 4.0]]), wakeDn = l => along(l, [[0, 1], [10, 1], [22, 1.12], [30, 1.24], [42, 1.38], [55, 1.42], [66, 1.52], [80, 1.6]]);
 const ease = l => Math.min(1, .58 + l * .042) * (1 + Math.max(0, l - 14) * .011); // gentle first steps, then a slow climb to match new powers
 export const mobHp = l => refAtk(l) * ease(l) * wakeUp(l) * H.hp;                 // times the monster's own number of blows (MOB.hp)
-export const mobDm = l => refHp(l) * Math.min(1, .55 + l * .024) * wakeDn(l) * H.dm; // times the monster's own share (MOB.dm)
+// a blow that lands is meant to be felt: a light one takes about a tenth of his health, a heavy one a fifth
+const BITE = l => 1.3 + .55 * Math.min(1, l / 12) - .30 * Math.min(1, Math.max(0, l - 24) / 20);
+export const mobDm = l => refHp(l) * Math.min(1, .55 + l * .024) * wakeDn(l) * BITE(l) * H.dm; // times the monster's own share (MOB.dm)
 export const bossHp = l => mobHp(l) * (178 + Math.min(182, l * 7));
 // blows between unequal levels
 export const gapOut = (me, it) => Math.max(.5, Math.min(1.35, 1 - (it - me) * .035)), gapIn = (me, it) => Math.max(.55, Math.min(1.9, 1 + (it - me) * .05));

@@ -22,7 +22,7 @@ const mq = (url, topic, on, up, down) => {
 export const link = async (code, host, cb, max = 1) => {
   const relays = window.WSH_RELAY || RELAY, raw = await crypto.subtle.digest('SHA-256', te.encode('heirs-of-the-meteors/5/' + code)), base = await crypto.subtle.importKey('raw', te.encode('wsh5' + code), 'PBKDF2', false, ['deriveKey']), key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: raw, iterations: 60000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   const room = 'wsh5/' + [...new Uint8Array(raw)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''), me = rid(6), door = id => room + '/g/' + id, mine = host ? room + '/h' : door(me);
-  const all = new Map(), rs = []; let dead = false, downs = 0, n = 0, tick = 0, told = 0, full = 0, sending = Promise.resolve(); const any = () => [...all.values()].some(s => s.live);
+  const all = new Map(), rs = []; let dead = false, downs = 0, n = 0, tick = 0, tk = performance.now(), told = 0, full = 0, sending = Promise.resolve(); const any = () => [...all.values()].some(s => s.live);
   // sealed one after another, so words keep their order
   const post = (to, k, d) => { const t = te.encode(JSON.stringify({ f: me, i: n++, k, d })), iv = crypto.getRandomValues(new Uint8Array(12)); sending = sending.then(async () => { const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, t)), o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); for (const r of rs) r.send(host ? door(to) : room + '/h', o); }).catch(() => { }); };
   // one line between the owner and a guest
@@ -49,7 +49,7 @@ export const link = async (code, host, cb, max = 1) => {
   // a relay that drops is called again, so a room stays open as long as its owner plays
   const dial = i => { rs[i] = mq(relays[i], mine, open1, () => { if (!told++) cb.say('open'); if (!host && !all.size) post('', 'join'); }, () => { if (dead) return; if (++downs >= relays.length && !told) return lost('relay'); setTimeout(() => dead || dial(i), 3000 + 1000 * Math.min(12, downs)); }); };
   relays.forEach((u, i) => dial(i));
-  tick = setInterval(() => { const t = performance.now(); if (!host && !all.size) post('', 'join'); for (const s of [...all.values()]) if (t - s.last > (s.live ? 7000 : 25000)) part(s, 'gone'); }, 1500);
+  tick = setInterval(() => { const t = performance.now(); if (!host && !all.size) post('', 'join'); if (t - tk > 4000) for (const s of all.values()) s.last = Math.max(s.last, t - 3000); tk = t; for (const s of [...all.values()]) if (t - s.last > (s.live ? 14000 : 30000)) part(s, 'gone'); }, 1500);
   return { get direct() { return any() && [...all.values()].every(s => !s.live || s.direct); }, get live() { return any(); }, send(d, quick, to) { if (dead) return; for (const s of all.values()) if (to === undefined || s.id === to) s.send(d, quick); }, leave() { if (dead) return; for (const s of all.values()) s.bye(); sending.then(close); } };
 };
 export const newCode = () => String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
