@@ -13,7 +13,7 @@ export const HARD = [{ n: 'هادئة', hp: .72, dm: .62 }, { n: 'متوازنة
 let H = HARD[1]; export const setHard = i => { H = HARD[i] || HARD[1]; };
 // how much of a waking the story counts on at a level: a monster is a match for a hero who wakes now and then, not for one who never does
 const along = (l, T) => { for (let i = 1; i < T.length; i++) if (l <= T[i][0]) { const [a, x] = T[i - 1], [b, y] = T[i]; return x + (y - x) * Math.max(0, (l - a) / (b - a)); } return T[T.length - 1][1]; };
-export const wakeUp = l => along(l, [[0, 1], [10, 1], [16, 1.26], [22, 1.36], [30, 1.80], [42, 2.40], [55, 2.65], [66, 3.60], [80, 4.0]]), wakeDn = l => along(l, [[0, 1], [10, 1], [22, 1.12], [30, 1.24], [42, 1.38], [55, 1.42], [66, 1.52], [80, 1.6]]);
+export const wakeUp = l => along(l, [[0, 1], [10, 1], [16, 1.26], [18, 1.46], [22, 1.66], [30, 1.80], [42, 2.40], [55, 2.65], [66, 3.60], [80, 4.0]]), wakeDn = l => along(l, [[0, 1], [10, 1], [16, 1.06], [18, 1.13], [22, 1.19], [30, 1.24], [42, 1.38], [55, 1.42], [66, 1.52], [80, 1.6]]);
 const ease = l => Math.min(1, .58 + l * .042) * (1 + Math.max(0, l - 14) * .011); // gentle first steps, then a slow climb to match new powers
 export const mobHp = l => refAtk(l) * ease(l) * wakeUp(l) * H.hp;                 // times the monster's own number of blows (MOB.hp)
 // a blow that lands is meant to be felt: a light one takes about a tenth of his health, a heavy one a fifth
