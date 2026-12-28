@@ -3,7 +3,7 @@ import { RELICS } from './relic.js';
 export const RANKS = [
   { n: 'غبار', cap: 5, c: '#b9b3a6' }, { n: 'حصاة', cap: 10, c: '#7fd0c4' }, { n: 'جمرة', cap: 16, c: '#ff7a45' }, { n: 'نيزك', cap: 22, c: '#ff4a5c' },
   { n: 'كوكب', cap: 30, c: '#6fa8ff' }, { n: 'نجم', cap: 42, c: '#ffd35c' }, { n: 'سديم', cap: 55, c: '#b07bff' }, { n: 'وارث', cap: 80, c: '#fff3c8' }];
-export const FORM_AT = [0, 0, 1, 1, 2, 3, 3, 4]; // the highest waking each stage can hold
+export const FORM_AT = [0, 0, 1, 2, 2, 3, 3, 4]; // the highest waking each stage can hold
 // everything there is to learn, in order: by level (lv) or by breaking a seal (rk)
 export const LADDER = [
   { id: 'base', lv: 1, k: 'move', n: 'أوّل الطريق', s: 'ثلاث لكمات وقفزة ومراوغة. لا شيء غيرها.', ic: 'fist' },
@@ -24,8 +24,8 @@ export const LADDER = [
   { id: 'mend', lv: 17, k: 'pass', n: 'خيط النور', s: 'كلّ عدوٍّ يسقط يردّ إليك شيئًا من صحّتك.', ic: 'heart' },
   { id: 'rain', lv: 19, k: 'skill', n: 'مطر الشهب', s: 'تنادي السماء فتسقط شهبها على خصومك.', ic: 'rain', cd: 22, en: 40 },
   { id: 'twin', lv: 24, k: 'pass', n: 'الطلقة المثلّثة', s: 'كلّ طلقةٍ تصير ثلاثًا.', ic: 'shot' },
-  { id: 'form2', rk: 4, k: 'form', n: 'التحوّل الثاني', s: 'قوّتك ×2.4، وسرعتك +25%، ومراوغتك أخفّ وأطول، وبرقٌ يقفز بين خصومك. تتنقّل بين هيئاتك متى شئت.', ic: 'form' },
-  { id: 'revive', lv: 26, k: 'pass', n: 'قلبٌ لا ينطفئ', s: 'حين تسقط تنهض مرّةً واحدة كلّ أربع دقائق.', ic: 'heart' },
+  { id: 'form2', rk: 3, k: 'form', n: 'التحوّل الثاني', s: 'قوّتك ×2.4، وسرعتك +25%، ومراوغتك أخفّ وأطول، وبرقٌ يقفز بين خصومك. تتنقّل بين هيئاتك متى شئت.', ic: 'form' },
+  { id: 'revive', rk: 4, k: 'pass', n: 'قلبٌ لا ينطفئ', s: 'حين تسقط تنهض مرّةً واحدة كلّ ثماني دقائق.', ic: 'heart' },
   { id: 'form3', rk: 5, k: 'form', n: 'التحوّل الثالث', s: 'قوّتك ×3.4، وسرعتك +38%، وتختفي لحظةً حين تراوغ، وضربتك تصيب كلّ من حولك وتجذبهم.', ic: 'form' },
   { id: 'rift', lv: 33, k: 'skill', n: 'صدع الأرض', s: 'تضرب الأرض فينشقّ أمامك صدعٌ من ضوء يرفع كلّ من عليه.', ic: 'down', cd: 14, en: 30 },
   { id: 'flurry', lv: 38, k: 'skill', n: 'عاصفة القبضات', s: 'تختفي وتظهر حول خصمك عشر مرّات، وفي كلّ مرّةٍ ضربة.', ic: 'fist', cd: 18, en: 35 },
