@@ -3,7 +3,7 @@ import { atk, hpMax, refAtk, refHp, wakeUp } from './bal.js';
 // what a waking gives the body: dg what a dodge costs, iv how much longer it shields, ev the chance that a blow finds no one there, rg how fast charge returns, p the words that tell it
 // dm harm dealt, df harm taken, sp speed on foot and in the air, as quickness of blows, need how full the core must be, drain what it burns each second
 export const WAKE = [
-  { dm: 1, df: 1, sp: 1, as: 1, need: 0, drain: 0, dg: 1, iv: 0, ev: 0, rg: 1, p: '', q: '', t: 'الهيئة الأولى. لا تستهلك النواة' },
+  { dm: 1, df: 1, sp: 1, as: 1, need: 0, drain: 0, dg: 1, iv: 0, ev: 0, rg: 1, p: '', q: '', t: 'هيئتك الأولى. لا تأخذ من النواة شيئًا' },
   { dm: 1.6, df: .82, sp: 1.12, as: 1.08, need: 25, drain: 1.9, dg: .80, iv: .05, ev: .05, rg: 1.15, p: 'السرعة +12% · مراوغةٌ أطول وأخفّ · تفادٍ تلقائيّ 5%', q: 'سرعة +12% · تفادٍ 5%', t: 'ضرباتك تُشعل خصمك فيحترق' },
   { dm: 2.4, df: .68, sp: 1.25, as: 1.16, need: 40, drain: 2.7, dg: .65, iv: .09, ev: .10, rg: 1.3, p: 'السرعة +25% · مراوغةٌ أطول وأخفّ · تفادٍ تلقائيّ 10%', q: 'سرعة +25% · تفادٍ 10%', t: 'برقٌ يقفز من خصمٍ إلى جيرانه' },
   { dm: 3.4, df: .55, sp: 1.38, as: 1.24, need: 55, drain: 3.5, dg: .50, iv: .13, ev: .16, rg: 1.5, p: 'السرعة +38% · مراوغةٌ خاطفة تختفي فيها · تفادٍ تلقائيّ 16%', q: 'سرعة +38% · تفادٍ 16%', t: 'ضربتك تتّسع وتجذب من حولك' },
