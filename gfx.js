@@ -29,6 +29,9 @@ const DV = `#include <common>
 #ifdef LEAF
 varying vec2 u;uniform float time;
 #endif
+#ifdef PUFF
+attribute vec4 z;uniform float zk;
+#endif
 void main(){
 #include <skinbase_vertex>
 vec3 transformed=position;
@@ -40,16 +43,23 @@ q=instanceMatrix*q;
 #ifdef LEAF
 u=uv;
 #endif
+#ifdef PUFF
+{mat4 M=modelMatrix;
+#ifdef USE_INSTANCING
+M=modelMatrix*instanceMatrix;
+#endif
+vec3 w=(modelMatrix*q).xyz,R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);float a0=z.y*6.2832;vec2 k=(z.zw-.5)*z.x*3.7*zk*length(M[0].xyz);w+=R*(k.x*cos(a0)-k.y*sin(a0))+U*(k.x*sin(a0)+k.y*cos(a0));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);return;}
+#endif
 gl_Position=projectionMatrix*modelViewMatrix*q;}`;
-const depthMat = (leaf, side) => new T.ShaderMaterial({ defines: leaf ? { LEAF: 1 } : {}, uniforms: leaf ? { map: { value: leaf }, time: GX.time } : {}, vertexShader: DV, fragmentShader: leaf ? 'uniform sampler2D map;varying vec2 u;void main(){if(texture2D(map,u).a<.45)discard;gl_FragColor=vec4(1.);}' : 'void main(){gl_FragColor=vec4(1.);}', side: side ?? T.FrontSide, colorWrite: false });
+const depthMat = (leaf, side, zk) => new T.ShaderMaterial({ defines: leaf ? zk ? { LEAF: 1, PUFF: 1 } : { LEAF: 1 } : {}, uniforms: leaf ? { map: { value: leaf }, time: GX.time, zk: { value: zk || 1 } } : {}, vertexShader: DV, fragmentShader: leaf ? 'uniform sampler2D map;varying vec2 u;void main(){if(texture2D(map,u).a<.45)discard;gl_FragColor=vec4(1.);}' : 'void main(){gl_FragColor=vec4(1.);}', side: side ?? T.FrontSide, colorWrite: false });
 const DM = { mesh: depthMat(null, T.DoubleSide), inst: depthMat(null, T.DoubleSide), skin: depthMat(null, T.DoubleSide) }, leafM = new Map();
-export const leafDepth = t => { if (!leafM.has(t)) leafM.set(t, depthMat(t, T.DoubleSide)); return leafM.get(t); };
+export const leafDepth = (t, zk = 0) => { const k = t.uuid + zk; if (!leafM.has(k)) leafM.set(k, depthMat(t, T.DoubleSide, zk)); return leafM.get(k); }, zkOf = o => o.geometry.attributes.z ? o.material && o.material.uniforms && o.material.uniforms.zk ? o.material.uniforms.zk.value : 1 : 0;
 const casters = { still: new T.Scene(), live: new T.Scene() }; for (const k in casters) { casters[k].matrixAutoUpdate = false; casters[k].matrixWorldAutoUpdate = false; }
 // a stand-in that only draws depth. It follows the real thing without being part of its family tree
 export const castShadow = (o, live, leaf) => {
-  let m; if (o.isInstancedMesh) { m = new T.InstancedMesh(o.geometry, leaf ? leafDepth(leaf) : DM.inst, 0); m.instanceMatrix = o.instanceMatrix; m.count = o.count; if (o.boundingSphere) m.boundingSphere = o.boundingSphere; else { o.computeBoundingSphere(); m.boundingSphere = o.boundingSphere; } }
+  let m; if (o.isInstancedMesh) { m = new T.InstancedMesh(o.geometry, leaf ? leafDepth(leaf, zkOf(o)) : DM.inst, 0); m.instanceMatrix = o.instanceMatrix; m.count = o.count; if (o.boundingSphere) m.boundingSphere = o.boundingSphere; else { o.computeBoundingSphere(); m.boundingSphere = o.boundingSphere; } }
   else if (o.isSkinnedMesh) { m = new T.SkinnedMesh(o.geometry, DM.skin); m.bind(o.skeleton, o.bindMatrix); m.bindMode = 'detached'; m.bindMatrixInverse = o.bindMatrixInverse; m.frustumCulled = false; }
-  else m = new T.Mesh(o.geometry, leaf ? leafDepth(leaf) : DM.mesh);
+  else m = new T.Mesh(o.geometry, leaf ? leafDepth(leaf, zkOf(o)) : DM.mesh);
   m.matrixAutoUpdate = false; m.matrixWorldAutoUpdate = false; m.matrixWorld = o.matrixWorld; m.matrix = o.matrixWorld; m.userData.of = o; (live ? casters.live : casters.still).add(m); o.userData.sh = m; stillDirty = true; return m; };
 export const dropShadow = o => { const m = o.userData.sh; if (m) { m.parent && m.parent.remove(m); o.userData.sh = null; stillDirty = true; } };
 let stillDirty = true; export const shadowsDirty = () => { stillDirty = true; };

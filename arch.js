@@ -14,7 +14,7 @@ export const archMat = () => new T.ShaderMaterial({ side: T.FrontSide, uniforms:
   else if(vL>21.5){float w=dot(N,sun),l=smoothstep(-.4,.7,w)*sh;vec3 b=vC*(.86+.28*texture2D(nz,vP.xy*.9+vP.z*.7).g);c=b*amb(N,1.)+b*sunC*l+b*sunC*.35*smoothstep(.2,-.6,w)*sh;}
   else{vec3 q=N0;float zl=step(10.5,vL)*step(vL,11.5);vec4 s=tri(vP*(1.+zl*2.2),q,vL,mix(1.,.45,smoothstep(24.,120.,z)));N=q;vec3 b=vC;float pz=step(4.5,vL)*step(vL,5.5);if(pz>.5)b=mix(b*1.24,vec3(.40,.20,.12),smoothstep(.35,.9,s.a)*.85);if(vL>10.5&&vL<11.5)b=mix(vec3(.03,.16,.24),vec3(.80,.66,.42),smoothstep(.3,.9,s.a))*mix(vec3(1.),vC*1.6,.35);b*=HU.rgb*2.;
     // rain runs down the walls and leaves its mark
-    float st=texture2D(nz,vec2((vP.x+vP.z)*.33,vP.y*.045)).g,mo=texture2D(nz,vP.xz*.13+vP.y*.05).r;b*=mix(1.,mix(.74,1.06,smoothstep(.32,.62,st)),(.55-.27*pz)*(1.-abs(N0.y)));b*=.92+.16*mo;float cv=clamp(.16+s.b*1.68,0.,1.2);b*=min(cv,1.12);c=matte(b,N,V,clamp(HU.a,.06,1.),min(1.,cv+.08),sh);}
+    float st=texture2D(nz,vec2((vP.x+vP.z)*.33,vP.y*.045)).g,mo=texture2D(nz,vP.xz*.13+vP.y*.05).r;b*=mix(1.,mix(.84,1.05,smoothstep(.32,.62,st)),(.50-.27*pz)*(1.-abs(N0.y)));b*=.94+.13*mo;float cv=clamp(.46+s.b*1.08,0.,1.2);b*=min(cv,1.10);c=matte(b,N,V,clamp(HU.a,.06,1.),min(1.,cv+.08),sh);}
   gl_FragColor=vec4(haze(c,vP),1.);}` });
 const c0 = new T.Color(), M4 = () => new T.Matrix4(), v0 = new T.Vector3(), nm = new T.Matrix3();
 export class Kit {

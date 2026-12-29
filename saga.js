@@ -4,6 +4,8 @@ import { MAIN as OLD, SIDE as OLDS, NPC, WHO } from './story.js';
 import { SAGA, ODDS } from './saga_text.js';
 import { TALE, ODDS2 } from './tale.js';
 import { storyLv } from './bal.js';
+import { RETELL } from './tale9.js';
+import { STAGED } from './plays.js';
 export { NPC, WHO };
 // dialogue: "who: words". A choice is "? first / second" and its answers start with "1 who:" or "2 who:"
 const say = l => { const m = l.match(/^(?:([12]) )?([a-z_][a-z_0-9]*): (.*)$/); return m ? [m[1], m[2], m[3]] : null; };
@@ -40,6 +42,20 @@ const pace = (q, main) => { const old = q.s, keep = old.map(() => true), quiet =
   let place = main ? here : null; q.s.forEach((s, i) => { let w = s.at; if (s.k === 'talk') { const h = HOME[s.n]; if (!w && h && place && h !== place && !(NPC[s.n].board || /board/.test(s.n)) && apart(h, place) < 260) { s.at = place; s.came = 1; s.h = `تحدّث إلى ${NPC[s.n].n}`; w = place; } else w = w || h; } if (w) place = w; }); if (main) here = place; };
 let here = 'nag3'; const XZ = { nag3: [0, 40], lake: [-95, 160], pass: [190, 72], oldtree: [90, -90], caravan: [430, 150], crater: [545, 10], well: [340, 250], bones: [560, 240], port: [110, 460], light: [235, 545], isle: [-60, 590], camp: [-340, 170], tower: [-490, 50], graves: [-540, 210], abbey: [-130, -420], cave: [-330, -400], peak: [20, -570], lastfire: [300, -310], wound: [540, -330], heart: [450, -450] }, apart = (a, b) => XZ[a] && XZ[b] ? Math.hypot(XZ[a][0] - XZ[b][0], XZ[a][1] - XZ[b][1]) : 1e9;
 MAIN.forEach(q => pace(q, true));
+// The same road in plainer words. Only what is said changes: no step is added, moved or lost, so every save keeps its place.
+export const ODD = []; // what does not fit is listed for the tests
+const retell = txt => { let q = null, no = -1, into = null, ch = null; const bad = m => ODD.push(`${no}: ${m}`); const put = (s, k) => { const l = []; if (k === 'x') s.x = l; else if (k === 'p') s.pre = l; else if (k === 'q') s.post = l; else if (k === 'd' || !s.l) s.d = l; else { s.l = [l]; } return l; };
+  for (const raw of txt.split('\n')) { const l = raw.trim(); if (!l) continue; let m;
+    if (m = l.match(/^@(\d+) (.*)$/)) { no = +m[1]; q = MAIN[no]; if (!q) { bad('no quest'); continue; } q.t = m[2]; q.re = 1; into = ch = null; continue; }
+    if (m = l.match(/^A(\d+) (.*)$/)) { ACTS[+m[1]].t = m[2]; continue; } if (m = l.match(/^C(\d+) (\w+) ?\| ?(.*)$/)) { const A = ACTS[+m[1]]; if (!A.re) { A.re = 1; A.c = []; } const s = say(m[3]); A.c.push(s ? [m[2], s[2], s[1]] : [m[2], m[3]]); continue; }
+    if (m = l.match(/^G(\d+) (.*)$/)) { ACTS[+m[1]].g = m[2]; continue; } if (m = l.match(/^E(\d+) (.*)$/)) { (ACTS[+m[1]].e ||= []).push(m[2]); continue; }
+    if (l.startsWith('> ')) { q.y = l.slice(2); continue; } if (l.startsWith('< ')) { q.z = l.slice(2); continue; }
+    if (m = l.match(/^h(\d+) ?\| ?(.*)$/)) { if (q.s[+m[1]]) q.s[+m[1]].h = m[2]; else bad('hint ' + m[1]); continue; }
+    if (m = l.match(/^#(\d+)([pqdx]?)$/)) { const s = q.s[+m[1]]; if (!s) { bad('step ' + m[1]); into = []; continue; } if ((m[2] === 'p' || m[2] === 'q') && s.k !== 'duel') bad(`step ${m[1]} is ${s.k}, not a duel`); if (!m[2] && s.k === 'duel') bad(`step ${m[1]} is a duel`); s.re = 1; into = put(s, m[2]); into.s = s; into.k = m[2]; ch = null; continue; }
+    if (l === '--') { const s = into.s; if (!s || !s.l || into.k) { bad('break outside a find'); continue; } const n = []; n.s = s; s.l.push(n); into = n; ch = null; continue; }
+    if (l.startsWith('? ')) { ch = ['?', l.slice(2).split(' / '), [[], []]]; into.push(ch); continue; }
+    const s = say(l); if (!s || !into) { bad('cannot read: ' + l); continue; } if (s[0] && ch) ch[2][s[0] - 1].push([s[1], s[2]]); else { ch = null; into.push([s[1], s[2]]); } } };
+retell(RETELL); for (const k in STAGED) { const [q, s] = k.split(':'); if (MAIN[q] && MAIN[q].s[+s]) MAIN[q].s[+s].play = STAGED[k]; else ODD.push('stage ' + k); } for (const q of MAIN) if (q.re) for (const s of q.s) if (s.k === 'look') s.c = s.l.length;
 MAIN.forEach((q, i) => { q.lv = storyLv(i / (MAIN.length - 1)); });
 export const at = i => MAIN.findIndex(q => q.o === i), idx = id => MAIN.findIndex(q => q.id === id); // where an old quest, or a named one, stands now
 export const LATE = at(30) + 1, LAST = idx('deep6') + 1; // the second part starts here, and the third

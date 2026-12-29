@@ -16,9 +16,9 @@ vec4 tri(vec3 p,inout vec3 n,float l,float k){p*=LS[int(l+.5)];vec3 dx=dFdx(p),d
 `;
 // light from the sun, the sky and the ground, shared by all solid things
 export const LITE = `uniform vec3 sunC,skyA,gndA;
-vec3 amb(vec3 n,float ao){return mix(gndA,skyA,n.y*.5+.5)*(.42+.58*ao);}
+vec3 amb(vec3 n,float ao){return mix(gndA,skyA,n.y*.5+.5)*(.56+.44*ao);}
 // daylight on a rough thing: broad light that follows every dent, and the shine its roughness allows
-vec3 matte(vec3 b,vec3 N,vec3 V,float r,float ao,float sh){float nl=dot(N,sun),l=smoothstep(-.12,.80,nl)*sh;vec3 H=normalize(sun+V);float nh=max(dot(N,H),0.),nv=max(dot(N,V),0.),a=max(.05,r*r);a*=a;float d=nh*nh*(a-1.)+1.,D=min(a/(d*d),24.),f=pow(1.-nv,5.);vec3 c=b*(amb(N,ao)+sunC*1.06*l);c+=sunC*D*(.030+.10*f)*max(nl,0.)*sh*(1.-r*.45);c+=mix(gndA*.4,skyA,smoothstep(-.3,.5,reflect(-V,N).y))*(.03+.75*f)*(1.-r)*ao;return c;}
+vec3 matte(vec3 b,vec3 N,vec3 V,float r,float ao,float sh){float nl=dot(N,sun),l=smoothstep(-.14,.62,nl)*sh;vec3 H=normalize(sun+V);float nh=max(dot(N,H),0.),nv=max(dot(N,V),0.),a=max(.05,r*r);a*=a;float d=nh*nh*(a-1.)+1.,D=min(a/(d*d),24.),f=pow(1.-nv,5.);vec3 c=b*(amb(N,ao)+sunC*1.06*l);c+=sunC*D*(.016+.07*f)*max(nl,0.)*sh*(1.-r*.45);c+=mix(gndA*.4,skyA,smoothstep(-.3,.5,reflect(-V,N).y))*(.02+.55*f)*(1.-r)*ao;return c;}
 vec3 metal(vec3 base,vec3 N,vec3 V,float s){vec3 R=reflect(-V,N);float y=R.y;vec3 e=mix(gndA*.35,skyA*1.15,smoothstep(-.25,.55,y));e+=sunC*.55*smoothstep(.10,.20,y)*smoothstep(.62,.22,y);float d=max(dot(R,sun),0.);e+=sunC*(smoothstep(.90,.97,d)*2.6+pow(d,8.)*.5)*s;return base*e*1.25;}`;
 // what a legend is covered with: 1 scales of gold, 2 a warhorse's scaled hide, 3 storm feathers, 4 a lion's coat
 export const HIDE = `
@@ -61,7 +61,7 @@ ${HIDE}
 void main(){
   int id=int(vC.g*255./8.);float kd=kind[id];vec3 base=pal[id]*mix(1.,vK*2.,.75);if(id==10){vec4 t=texture2D(map,uvR.xy+vU*uvR.zw);base=t.rgb;}
   vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 toC=cameraPosition-vP;float z=length(toC);if(z<2.7&&texture2D(nz,gl_FragCoord.xy/256.).a>smoothstep(1.2,2.7,z))discard;vec3 V=toC/z;float LY=lay[id],ao=vC.r,cav=1.;
-  if(LY>-.5){vec3 q=normalize(vM),q0=q;vec4 s=tri(vO*vS,q,LY,mix(.9,.35,smoothstep(20.,90.,z)));vec3 e=q-q0;N=normalize(N+vec3(vR.x*e.x-vR.y*e.z,e.y,vR.y*e.x+vR.x*e.z));if(LY>4.5&&LY<5.5)base=mix(base,vec3(.42,.21,.13),s.a*.82);base*=HU.rgb*2.;cav=clamp(.16+s.b*1.68,0.,1.35);base*=min(cav,1.12);
+  if(LY>-.5){vec3 q=normalize(vM),q0=q;vec4 s=tri(vO*vS,q,LY,mix(.62,.20,smoothstep(14.,70.,z)));vec3 e=q-q0;N=normalize(N+vec3(vR.x*e.x-vR.y*e.z,e.y,vR.y*e.x+vR.x*e.z));if(LY>4.5&&LY<5.5)base=mix(base,vec3(.42,.21,.13),s.a*.82);base*=HU.rgb*2.;cav=clamp(.44+s.b*1.12,0.,1.30);base*=min(cav,1.10);
     // rain and dust: darker toward the ground and under ledges
     float gr2=texture2D(nz,vP.xz*.11+vP.y*.17).g;base*=mix(.80,1.06,smoothstep(.0,.55,ao*.8+gr2*.35));if(kd!=3.&&kd!=5.){vec3 cw=matte(base,N,V,clamp(HU.a,.06,1.),ao*min(1.,cav+.1),shade(vP,normalize(vN))*(1.-cloudS(vP.xz)));if(pw<=0.&&crack<=0.){cw=mix(cw,flashC,flash)*bright;gl_FragColor=vec4(haze(cw,vP),1.);return;}}}
   float hm=0.;if(hide>.5&&kd!=5.&&kd!=4.){float h=hideH(vO,vM,hide,id);N=bumpN(N,vP,h*(hide<1.5?.050:hide<2.5?.055:.030)*vS*.33);hm=1.;if(hide<2.5){if(id!=5){base*=mix(.42,1.30,h);base=mix(base,base*vec3(1.25,.95,.7),h*.4);}}else if(hide<3.5){float fr0=1.-abs(dot(N,V));base*=.62+.66*h;base=mix(base,base.gbr*vec3(1.1,.9,1.5)+vec3(.05,.10,.22),smoothstep(.25,.9,fr0)*.65);}else if(id!=5)base*=.50+.85*h;}
@@ -84,15 +84,19 @@ const VERT2 = `
 #include <common>
 #include <skinning_pars_vertex>
 attribute vec4 aC;attribute float mi;uniform vec3 headC;uniform highp sampler2D mT;uniform float mw[7];uniform vec2 mS;
-varying vec3 vN,vP,vO;varying vec2 vU;varying vec4 vC;
+varying vec3 vN,vP,vO,vFw,vRt;varying vec2 vU;varying vec4 vC;
 #ifdef INK
 uniform float inkW;
 #endif
 void main(){
-  vec3 objectNormal=normal;float kd=floor(aC.g*255./8.);
+  vec3 objectNormal=normal;float kd=floor(aC.g*255./8.);vFw=vec3(0.,0.,1.);vRt=vec3(1.,0.,0.);
   if(kd==3.){vec3 h=position-headC;objectNormal=normalize(mix(normal,normalize(vec3(h.x*1.05,h.y*.28-.01,h.z+.035)),.86));}
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
+  #ifdef USE_SKINNING
+  vFw=(skinMatrix*vec4(vFw,0.)).xyz;vRt=(skinMatrix*vec4(vRt,0.)).xyz;
+  #endif
+  vFw=mat3(modelMatrix)*vFw;vRt=mat3(modelMatrix)*vRt;
   vec3 transformed=position;
   // only the points of the face that can move look their movement up
   if(mi>.5){float n=mi-1.,x=mod(n,mS.x),y=floor(n/mS.x);for(int i=0;i<7;i++)if(mw[i]>.004)transformed+=texelFetch(mT,ivec2(int(x),int(y+float(i)*mS.y)),0).xyz*mw[i];}
@@ -109,28 +113,30 @@ const INKF2 = `uniform sampler2D map;uniform vec3 pal[12],sunC,skyA;varying vec3
 void main(){if(vC.a<.05)discard;float kd=floor(vC.g*255./8.);vec3 b=texture2D(map,vU).rgb;if(kd==2.)b=pal[1]*.5;vec3 c=b*mix(vec3(.26,.17,.24),vec3(.46,.24,.22),kd==1.||kd==3.?1.:0.)*(sunC*.45+skyA);gl_FragColor=vec4(haze(c,vP),1.);}`;
 const FRAG2 = `
 ${NOISE}${HAZE}${SHADE}${LITE}
-uniform vec3 pal[12];uniform sampler2D map,lmap;uniform float flash,glow,bright,crack,pw,eyeK;uniform vec4 hg,gal,dye,gild,kir;uniform vec3 rimC,coreC,flashC,tint,hairS,kA,kB;
-varying vec3 vN,vP,vO;varying vec2 vU;varying vec4 vC;
+uniform vec3 pal[12];uniform sampler2D map,lmap;uniform float flash,glow,bright,crack,pw,eyeK;uniform vec4 hg,gal,dye,gild,kir;uniform vec3 rimC,coreC,flashC,tint,hairS,kA,kB,tipC;uniform float v9;
+varying vec3 vN,vP,vO,vFw,vRt;varying vec2 vU;varying vec4 vC;
 ${HIDE}
 void main(){
   float kd=floor(vC.g*255./8.);vec4 tx=texture2D(map,vU);if(kd==5.&&tx.a<.5)discard;
   vec3 lm=texture2D(lmap,vU).rgb,base=tx.rgb;bool hair=kd==2.,face=kd==3.,skin=kd==1.||face,eye=kd>=4.;
-  if(hair){float g=tx.g*tx.g;base=mix(pal[1]*pal[1]*.55+pal[1]*.20,min(pal[1]*1.12,vec3(1.)),smoothstep(.10,.92,g))*vC.b*1.275;}
+  if(hair&&v9>.5){vec3 hc=pal[1];float t=tx.r;base=hc*mix(vec3(.50,.46,.62),vec3(1.18),smoothstep(.18,.92,t));base=mix(base,tipC*(.55+.75*t),tx.b*.55);base*=mix(1.,vC.b*1.275,.6);}
+  else if(hair){float g=tx.g*tx.g;base=mix(pal[1]*pal[1]*.55+pal[1]*.20,min(pal[1]*1.12,vec3(1.)),smoothstep(.10,.92,g))*vC.b*1.275;}
   // a player's own colour on the coloured cloth
   if(dye.a>0.&&kd==0.&&lm.r<.1){float mx=max(base.r,max(base.g,base.b)),mn=min(base.r,min(base.g,base.b));base=mix(base,dye.rgb*(mx*1.25+.03),smoothstep(.30,.55,(mx-mn)/(mx+.002))*dye.a);}
   vec3 night=vec3(0.);float gk=0.;
   if(gal.a>0.&&(hair||kd==0.&&lm.r<.1&&tx.r>tx.b*1.5&&tx.r>tx.g*2.)){vec3 q=vO*vec3(1.,.7,1.);float n=texture2D(nz,q.xy*1.05+q.z*.4+time*.006).r,m2=texture2D(nz,q.zy*1.7+.4-time*.004).g;night=mix(vec3(.010,.012,.055),gal.rgb*.50,smoothstep(.36,.72,n));night=mix(night,coreC*.62,smoothstep(.52,.80,m2)*.62);vec3 c3=vO*(hair?78.:52.),id=floor(c3);float h=fract(sin(dot(id,vec3(12.98,78.23,37.71)))*43758.55);night+=vec3(1.,.96,.88)*smoothstep(.34,.02,length(fract(c3)-.5))*step(.950,h)*(.55+.45*sin(time*3.+h*220.))*2.6;gk=gal.a;}
   vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(cameraPosition-vP),L=sun;float sh=shade(vP,N)*(1.-cloudS(vP.xz));
-  if(face){L=normalize(vec3(sun.x,sun.y*.35,sun.z));sh=mix(1.,sh,.45);}
+  float fs=-1.;if(face){L=normalize(vec3(sun.x,sun.y*.35,sun.z));sh=mix(1.,sh,.45);if(v9>.5){vec2 q=normalize(vec2(dot(sun.xz,normalize(vRt.xz)),dot(sun.xz,normalize(vFw.xz)))+1e-5);float a=acos(clamp(q.y,-1.,1.))/3.1416,th=texture2D(lmap,vec2(q.x>0.?vU.x:.25-vU.x,vU.y)).g;fs=1.-smoothstep(th-.030,th+.030,a);fs=mix(fs,1.,smoothstep(.10,.0,a));}}
   // near the eye every garment shows its threads, its embroidery stands out, and skin has its grain
   float zd=length(cameraPosition-vP),nr=smoothstep(8.,2.6,zd),wv0=0.;
-  if(nr>.01&&!eye&&!hair&&!face){float hb=0.;if(kd==0.){float lu=dot(tx.rgb,vec3(.3,.6,.1));vec2 q=vec2(vO.x+vO.z,vO.y+vO.x*.35)*430.;vec2 fq=fwidth(q);float ff=1.-smoothstep(.7,2.2,max(fq.x,fq.y));wv0=(sin(q.x)*sin(q.y)*.5+.5)*ff*(1.-lm.r);hb=lu*.0016+lm.r*.0024+wv0*.00042+(texture2D(nz,vec2(vO.x+vO.z,vO.y)*7.).r-.5)*.0030*(lm.r>.1?.35:1.);}else hb=(texture2D(nz,vO.xy*26.+vO.z*9.).r-.5)*.00045;N=bumpN(N,vP,hb*nr);}
-  float ao=vC.r,nl=dot(N,L)*.5+.5;nl-=(1.-ao)*.34+(1.-lm.g)*.50;float w=skin?.085:.060,lit=mix(smoothstep(.47-w,.47+w,nl),smoothstep(.30,.80,nl),skin?.45:.60)*sh,soft=smoothstep(.08,.50,nl);
+  if(nr>.01&&!eye&&!hair&&!face){float hb=0.;if(kd==0.){float lu=dot(tx.rgb,vec3(.3,.6,.1));vec2 q=vec2(vO.x+vO.z,vO.y+vO.x*.35)*430.;vec2 fq=fwidth(q);float ff=1.-smoothstep(.7,2.2,max(fq.x,fq.y));wv0=(sin(q.x)*sin(q.y)*.5+.5)*ff*(1.-lm.r)*(1.-v9*.75);hb=lu*.0016+lm.r*.0024+wv0*.00042+(texture2D(nz,vec2(vO.x+vO.z,vO.y)*7.).r-.5)*.0030*(lm.r>.1?.35:1.)*(1.-v9*.7);}else hb=(texture2D(nz,vO.xy*26.+vO.z*9.).r-.5)*.00045;N=bumpN(N,vP,hb*nr);}
+  float ao=vC.r,nl=dot(N,L)*.5+.5;nl-=(1.-ao)*.34+(face&&v9>.5?0.:(1.-lm.g)*.50);float w=skin?.085:.060,lit=mix(smoothstep(.47-w,.47+w,nl),smoothstep(.30,.80,nl),skin?.45:.60)*sh,soft=smoothstep(.08,.50,nl);if(fs>=0.){lit=fs*sh;soft=max(soft,.55);nl=mix(.40,.80,fs);}
   vec3 st=skin?vec3(.98,.70,.66):hair?vec3(.74,.72,.92):vec3(.72,.68,.90);float gy=dot(base,vec3(.3,.59,.11));vec3 sat=mix(vec3(gy),base,1.18);
-  vec3 A=amb(N,ao*.6+.4)*(skin?1.12:1.0);vec3 dk=sat*st*tint*(A*1.10+sunC*.10)*mix(.78,1.04,soft),lt=base*(sunC*.96+A*.62);vec3 col=mix(dk,lt,lit);col*=mix(1.,lm.g,.35);
+  vec3 A=amb(N,ao*.6+.4)*(skin?1.12:1.0);vec3 dk=sat*st*tint*(A*1.10+sunC*.10)*mix(.78,1.04,soft),lt=base*(sunC*.96+A*.62);vec3 col=mix(dk,lt,lit);if(!(face&&v9>.5))col*=mix(1.,lm.g,.35);
   if(skin)col+=base*vec3(.46,.10,.045)*sunC*(smoothstep(.30,.46,nl)-smoothstep(.47,.70,nl))*sh*.62;
   vec3 H=normalize(sun+V);float nh=max(dot(N,H),0.),fr=1.-max(dot(N,V),0.);vec3 Nv=normalize((viewMatrix*vec4(N,0.)).xyz);
-  if(hair){float j=(texture2D(nz,vec2(vU.x*3.6,vU.y*.055)).g-.5)*.34+(texture2D(nz,vec2(vU.x*1.1,.2)).r-.5)*.16;float b=Nv.y*.95-.47+j,r=smoothstep(.0,.05,b)*smoothstep(.20,.11,b),r2=smoothstep(.0,.05,b+.24)*smoothstep(.15,.08,b+.24);float st2=.55+.45*smoothstep(.35,.65,texture2D(nz,vec2(vU.x*9.,vU.y*.11)).g);col+=hairS*(sunC*.60+skyA*.40)*(r*(.25+.75*lit)*.42*st2+r2*.10*st2);col+=(hairS*.5+.03)*skyA*pow(fr,2.5)*.45;}
+  if(hair&&v9>.5){float fz=clamp(dot(N,V),0.,1.),h=tx.g*smoothstep(.10,.55,fz);col+=(hairS*1.15+pal[1]*.9)*(sunC*.50+skyA*.45)*h*(.34+.66*lit)*.62;col+=(hairS*.5+.03)*skyA*pow(fr,2.5)*.45;}
+  else if(hair){float j=(texture2D(nz,vec2(vU.x*3.6,vU.y*.055)).g-.5)*.34+(texture2D(nz,vec2(vU.x*1.1,.2)).r-.5)*.16;float b=Nv.y*.95-.47+j,r=smoothstep(.0,.05,b)*smoothstep(.20,.11,b),r2=smoothstep(.0,.05,b+.24)*smoothstep(.15,.08,b+.24);float st2=.55+.45*smoothstep(.35,.65,texture2D(nz,vec2(vU.x*9.,vU.y*.11)).g);col+=hairS*(sunC*.60+skyA*.40)*(r*(.25+.75*lit)*.42*st2+r2*.10*st2);col+=(hairS*.5+.03)*skyA*pow(fr,2.5)*.45;}
   if(skin){col+=sunC*(pow(nh,30.)*.085+pow(nh,9.)*.050)*lit+skyA*pow(fr,3.2)*.16;}
   if(gk>0.)col=mix(col,night*(.80+.35*lit)+col*.10,gk);
   // the dragon's shard: the whole body turns to gold, scale upon scale
@@ -138,7 +144,7 @@ void main(){
   // the kirin's arm: crimson hide with fire in its seams, from the elbow to the hand
   if(kir.a>0.&&!eye&&!hair){vec3 ab=kB-kA;float s=dot(vO-kA,ab)/dot(ab,ab),pr=length(vO-kA-ab*clamp(s,0.,1.4)),k=smoothstep(.30,.42,s)*smoothstep(.150,.125,pr)*kir.a;if(k>.01){float sc=hideH(vO*vec3(4.6,4.1,4.6),N,2.,0);vec3 Ng=bumpN(N,vP,sc*.0075);float l2=smoothstep(-.1,.5,dot(Ng,sun))*sh,a2=texture2D(nz,vO.xy*2.3+vO.z).g,b2=texture2D(nz,vO.zy*2.9+.4).r,cr=smoothstep(.055,.0,abs(a2-.5)+abs(b2-.5)*.6);vec3 kc=mix(kir.rgb*vec3(.10,.05,.06),kir.rgb*.95,sc)*(A*1.1+sunC*1.1*l2)+vec3(1.,.6,.4)*pow(max(dot(Ng,H),0.),30.)*.8*sh;kc+=vec3(1.,.36,.08)*(cr*2.2*(.75+.25*sin(time*3.+vO.y*9.))+pow(1.-max(dot(N,V),0.),3.)*.7);col=mix(col,kc,k);}}
   if(lm.r>.02)col=mix(col,metal(base,N,V,sh)+base*A*.25,min(1.,lm.r*1.05));
-  else if(kd==0.){float wv=texture2D(nz,vec2(vO.x+vO.z,vO.y*.7)*6.5).g*.6+texture2D(nz,vec2(vO.x-vO.z,vO.y)*17.).r*.4;col*=(.80+.40*wv)*mix(1.,.80+.40*wv0,nr*.8);col+=base*sunC*smoothstep(.84,.98,nh)*.12*lit;col+=(base*.45+.020)*sunC*pow(nh,14.)*.55*lit*(.5+wv);col+=(base*.6+.040)*skyA*pow(fr,2.6)*.62;}
+  else if(kd==0.){float wv=texture2D(nz,vec2(vO.x+vO.z,vO.y*.7)*6.5).g*.6+texture2D(nz,vec2(vO.x-vO.z,vO.y)*17.).r*.4;col*=mix(.80+.40*wv,.96+.08*wv,v9)*mix(1.,.80+.40*wv0,nr*.8*(1.-v9*.8));col+=base*sunC*smoothstep(.84,.98,nh)*.12*lit;col+=(base*.45+.020)*sunC*pow(nh,14.)*.55*lit*(.5+wv);col+=(base*.6+.040)*skyA*pow(fr,2.6)*.62;}
   if(eye){col=base*(sunC*.55+skyA*.62)*(kd==5.?.95:1.08);if(kd==4.){col+=base*lm.b*glow*.4;float l=dot(base,vec3(.35,.5,.15));col=mix(col,mix(coreC*(.18+l*2.1),vec3(1.4),smoothstep(.62,.95,l)),eyeK);}}
   if(!eye){float sd=smoothstep(-.35,.65,dot(N,sun)+.30),rim=smoothstep(.56,.72,fr*(.52+.48*sd))*smoothstep(.25,.7,ao);col+=(base*.55+.22)*rimC*(sunC*.55+skyA*.75)*rim*(skin?.34:hair?.62:.56);}
   col+=mix(coreC,tx.rgb,.35)*lm.b*(face||eye?.45:1.)*(.84+.16*sin(time*3.+vO.y*18.))*glow*1.05;
@@ -187,7 +193,7 @@ void main(){
 }`;
 const own = o => ({ inkW: { value: 1 }, flash: { value: 0 }, glow: { value: 1.6 }, bright: { value: 1 }, crack: { value: 0 }, pw: { value: 0 }, eyeK: { value: 0 }, hg: { value: new T.Vector4(1, 1, 1, 0) }, gal: { value: new T.Vector4(.3, .2, 1, 0) }, dye: { value: new T.Vector4(1, 1, 1, 0) }, gild: { value: new T.Vector4(1, .7, .1, 0) }, kir: { value: new T.Vector4(.62, .05, .07, 0) }, kA: { value: new T.Vector3() }, kB: { value: new T.Vector3(0, 1, 0) }, rimC: { value: new T.Color('#fff4e4') }, coreC: { value: new T.Color(o.core || '#4fead6') }, flashC: { value: new T.Color('#fff') }, tint: { value: new T.Color('#fff') } }), pals = l => ({ value: Array.from({ length: 12 }, (_, i) => new T.Color(l[i] || '#888')) });
 const inked = (m, U, vs, fs) => { m.userData.ink = new T.ShaderMaterial({ defines: { INK: 1 }, uniforms: U, vertexShader: vs, fragmentShader: fs, side: T.BackSide }); return m; };
-export const makeToon2 = (l, map, lmap, o = {}) => { const U = share({ pal: pals(l.pal), headC: { value: new T.Vector3(...(o.head || [0, 1.55, 0])) }, mT: { value: o.mT || null }, mS: { value: o.mS || new T.Vector2(1, 1) }, mw: { value: new Float32Array(7) }, hairS: { value: new T.Color(o.sheen || l.sheen || '#ffffff').multiplyScalar(.62) }, map: { value: map }, lmap: { value: lmap }, ...own({ core: o.core || l.core }) }); const m = inked(new T.ShaderMaterial({ uniforms: U, vertexShader: VERT2, fragmentShader: FRAG2 }), U, VERT2, INKF2); m.userData.v2 = true; return m; };
+export const makeToon2 = (l, map, lmap, o = {}) => { const U = share({ pal: pals(l.pal), headC: { value: new T.Vector3(...(o.head || [0, 1.55, 0])) }, mT: { value: o.mT || null }, mS: { value: o.mS || new T.Vector2(1, 1) }, mw: { value: new Float32Array(7) }, v9: { value: l.v9 ? 1 : 0 }, tipC: { value: new T.Color(l.tip || l.pal[1]) }, hairS: { value: new T.Color(o.sheen || l.sheen || '#ffffff').multiplyScalar(.62) }, map: { value: map }, lmap: { value: lmap }, ...own({ core: o.core || l.core }) }); const m = inked(new T.ShaderMaterial({ uniforms: U, vertexShader: VERT2, fragmentShader: FRAG2 }), U, VERT2, INKF2); m.userData.v2 = true; return m; };
 const flat4 = (...c) => { const t = new T.DataTexture(new Uint8Array(c), 1, 1); t.needsUpdate = true; return t; }; let N1, N2;
 export const makeBeast = (pal, k, h, o = {}) => { N1 = N1 || flat4(128, 128, 230, 255); N2 = N2 || flat4(188, 188, 188, 170); return new T.ShaderMaterial({ uniforms: share({ pal: pals(pal), tk: { value: k || N1 }, th: { value: h || N2 }, rich: { value: o.rich ?? 1. }, rimK: { value: o.rimK ?? .35 }, ...own(o) }), vertexShader: VERT3, fragmentShader: FRAG3 }); };
 const NOLAY = Array(12).fill(-1);
@@ -239,4 +245,4 @@ export const makePlain = (layer = 6, o = {}) => new T.ShaderMaterial({ defines: 
   #ifdef CAP
   float cp=smoothstep(.50,.82,N0.y+(s.b-.5)*.9+(texture2D(nz,vP.xz*.21).g-.5)*.5)*cap.a;b=mix(b,cap.rgb*(.75+.5*texture2D(nz,vP.xz*.6).r),cp);
   #endif
-  b*=min(1.12,.16+s.b*1.68);vec3 c=matte(b,N,tc/z,clamp(HU.a,.06,1.),min(1.,s.b*1.8+.1),shade(vP,N0)*(1.-cloudS(vP.xz)));c+=vC*gl;gl_FragColor=vec4(haze(c,vP),1.);}` });
+  b*=min(1.10,.44+s.b*1.12);vec3 c=matte(b,N,tc/z,clamp(HU.a,.06,1.),min(1.,s.b*1.1+.45),shade(vP,N0)*(1.-cloudS(vP.xz)));c+=vC*gl;gl_FragColor=vec4(haze(c,vP),1.);}` });

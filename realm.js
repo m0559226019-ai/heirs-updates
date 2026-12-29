@@ -41,6 +41,7 @@ export const makeRealm = X => {
       const low = Math.min(...(M.near || M.rooms).map(o => o.y)) - 16; if (h.p.y < Math.max(low, (M.safe ? M.safe.y : Y0) - 20)) { h.hp = Math.max(1, h.hp - 12); sfx.lose(); E.flash(.5); put(M.safe || M.rooms[0]); X.toast('أمسكك الضوء قبل أن تسقط'); }
       const o = here(); if (o) { if (!o.seen) enter(o); if (o.k === 'm' && !o.open && o.orb.visible && h.p.distanceTo(o.orb.position) < 2.6) { o.orb.visible = false; fx.burst(o.orb.position, '#fff3c8', 60, 9, .4, 1); fx.shock(o.orb.position, '#fff3c8', 6, .6); sfx.shrine(); const l = M.lines[M.orbs++]; if (l) X.talk(l, () => clear(o)); else clear(o); } }
       if (M.state === 'fight' && !X.mobs.some(m => (m.cp === M.cp || m.cp.tmp === 'help') && m.st !== 'die')) { const o2 = M.lock; if (o2.w && ++o2.wi < o2.w.length) { X.healed(6); fight(o2, o2.w[o2.wi]); X.say(`الموجة ${o2.wi + 1} من ${o2.w.length}`, 1100); } else clear(o2); }
+      if (h.st === 'atk') this.strike(h.p, .6); // a running blow carries him past the lamp: it wakes as he goes by
       for (const o3 of M.rooms) if (o3.lamps && !o3.open) { if (o3.left > 0 && (o3.left -= dt) <= 0) { o3.lamps.forEach(q => lamp(q, false)); sfx.lose(); X.sub('star', 'انطفأ الأوّل. أسرِع هذه المرّة.'); } } },
     // a blow that reaches a sleeping lamp wakes it
     strike(p, r) { const o = here(); if (!o || !o.lamps || o.open) return; for (const q of o.lamps) if (!q.on && Math.hypot(q.p.x - p.x, q.p.z - p.z) < r + 1.4) { lamp(q, true); if (!(o.left > 0)) o.left = 13; if (o.lamps.every(q => q.on)) { o.left = 0; clear(o); } } },

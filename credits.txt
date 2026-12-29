@@ -11,6 +11,11 @@ The heroes' spoken lines are machine-generated speech (Supertonic 3, Open RAIL-M
 The narrator's voice was generated with Fish Audio (official voice "Omar"), free plan, personal non-commercial use.
 Instrument bank of the score: GeneralUser GS by S. Christian Collins.
 
+People and motion:
+- Faces, bodies and base hair of the people: made from VRoid's official sample avatars (pixiv Inc.), whose terms allow everyone to change and share them. Costumes, hair, colours and light are the game's own.
+- Some gestures (waving, gathering, reaching): from KayKit Character Animations by Kay Lousberg (www.kaylousberg.com), CC0.
+- Some kicks and flips: from the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu).
+
 Pictures of the world:
 - Ground, stone, wood, plaster, roofs, cliffs, snow, sand, ferns and shrubs: made from materials by Poly Haven (https://polyhaven.com) and ambientCG (https://ambientcg.com), CC0.
 - Trees, leaves and part of the grass and bark: grown with and taken from ez-tree by Daniel Greenheck (https://github.com/dgreenheck/ez-tree), under this licence:
