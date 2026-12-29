@@ -20,7 +20,7 @@ const WG = [W0[0],
   { dm: 5.8, df: .40, sp: 1.60, as: 1.38, need: 55, drain: 3.2, dg: .34, iv: .18, ev: .24, rg: 1.9, p: 'السرعة +60% · تفادٍ تلقائيّ 24%', q: 'سرعة +60% · تفادٍ 24%', t: 'ضربتك أفقٌ يبتلع من حولك' },
   { dm: 7.6, df: .32, sp: 1.75, as: 1.48, need: 70, drain: 4.0, dg: .28, iv: .21, ev: .30, rg: 2.2, p: 'السرعة +75% · تفادٍ تلقائيّ 30% · جسدٌ من ذهب التنّين', q: 'سرعة +75% · تفادٍ 30%', t: 'حراشف التنّين درعٌ على جسدك، ونارٌ تسقط مع كلّ ضربةٍ ثقيلة' }];
 export const setWorld = gal => { CH.shihab.forms = gal ? G1 : F0; DRESS.shihab = gal ? DG : D0; const w = gal ? WG : W0; for (let i = 0; i < 5; i++) WAKE[i] = w[i]; };
-export const GAL_FORMS = G1;
+export const GAL_FORMS = G1, OWN_FORMS = F0, OWN_WAKE = W0, GAL_WAKE = WG;
 export const makeSpoils = X => {
   const { E, fx, sfx } = X, a = V(), b = V(), c = V(), w = V(); let kid = null, loading = false, zt = 0, ht = 0, egg = null, bob = R() * 9;
   // the egg: a small violet sun that beats like a heart
