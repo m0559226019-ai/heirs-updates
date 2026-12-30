@@ -20,7 +20,7 @@ vec3 leafy(vec3 N,vec3 V,vec2 s,float sh){vec3 b=ti*(1.+tv.w*(s.y-.5)*.7)*mix(ve
 // a clump always turns its face to the eye, with the tips of its leaves pointing away from the heart of the tree
 export const PUFF = `attribute vec4 z;uniform float zk;
 vec3 turnTo(vec3 w,vec3 N,float ox,float k0){vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);float a0=z.y*6.2832;vec2 d=vec2(dot(N,R),dot(N,U))+vec2(cos(a0),sin(a0))*.28;float an=atan(-d.x,d.y)+sin(time*1.7+a0*3.+ox)*.055,ca=cos(an),sa=sin(an);vec2 k=(z.zw-.5)*z.x*4.*zk*k0;return w+R*(k.x*ca-k.y*sa)+U*(k.x*sa+k.y*ca);}`;
-const V = `attribute float sh;varying vec2 u;varying vec3 va,vh;varying vec2 vz;${NOISE}${HAZE}${SHADE}${LITE}${LIT}${WIND}
+const V = `attribute float sh;varying vec2 u;varying float off;uniform vec4 see;varying vec3 va,vh;varying vec2 vz;${NOISE}${HAZE}${SHADE}${LITE}${LIT}${WIND}
 #ifdef PUFF
 ${PUFF}
 #endif
@@ -43,9 +43,10 @@ vec3 F=haze(vec3(0.),w);float f=haze(vec3(1.),w).r-F.r;va=leafy(N,tc/zd,s,mix(1.
 #ifdef PUFF
 w=turnTo(w,N,o.x,length(M[0].xyz));
 #endif
+off=99.;if(see.w>.5){vec3 r9=see.xyz-cameraPosition,q9=w-cameraPosition;float L9=length(r9);r9/=L9;float t9=dot(q9,r9);if(t9<L9+.7)off=length(q9-r9*t9)*L9/max(t9,.6);}
 gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
-const FR = `uniform sampler2D map,nz;varying vec2 u;varying vec3 va,vh;varying vec2 vz;
-void main(){vec4 t=texture2D(map,u);if(t.a<.42)discard;if(vz.x<8.5&&texture2D(nz,gl_FragCoord.xy/256.).a>smoothstep(2.8,8.5,vz.x))discard;
+const FR = `uniform sampler2D map,nz;varying vec2 u;varying vec3 va,vh;varying vec2 vz;varying float off;
+void main(){vec4 t=texture2D(map,u);if(t.a<.42)discard;if(off<3.4&&texture2D(nz,gl_FragCoord.xy/256.).a>smoothstep(1.2,3.4,off)*.9+.06)discard;if(vz.x<8.5&&texture2D(nz,gl_FragCoord.xy/256.).a>smoothstep(2.8,8.5,vz.x))discard;
 #ifdef SNOW
 t.rgb=mix(t.rgb,vec3(.98,1.10,1.26),smoothstep(.30,.72,vz.y+(dot(t.rgb,vec3(.6))-.12)*2.2)*.94);
 #endif
@@ -78,7 +79,7 @@ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`, fragmentShader: 'uniform 
   rn.setRenderTarget(sv); rn.setClearColor(cc, ca); lmP.dispose(); lmT.dispose(); wm.dispose(); F.pic = { t: rt.texture, at }; return F.pic; };
 /* one quad for every tree in the country; it turns to the eye, and steps aside where the real tree stands */
 export const makeFar = (F, list, near) => { const n = list.length, a = new Float32Array(n * 4), b = new Float32Array(n * 4); list.forEach((q, i) => { const e = F.pic.at[q[0]]; a.set([q[1], q[2], q[3], q[4] * e.h], i * 4); b.set([e.n + ((i * 7) % VIEWS), q[5], (i * .618) % 1, F.names.indexOf(q[0])], i * 4); }); const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('a', new T.InstancedBufferAttribute(a, 4)); g.setAttribute('b', new T.InstancedBufferAttribute(b, 4)); g.instanceCount = n;
-  const tis = F.names.map(k => new T.Color(KIND[k][0]).multiplyScalar(k.startsWith('spine') ? .80 : 1)), m = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: share({ map: { value: F.pic.t }, near: { value: near }, reach: { value: 900 }, tis: { value: tis }, ti: C('#fff'), tv: { value: new T.Vector4(.9, .9, .4, .3) } }), vertexShader: `attribute vec4 a,b;uniform sampler2D near;uniform float reach;uniform vec3 tis[${F.names.length}];varying vec2 u;varying vec3 n,w,tc2;varying float r;varying vec2 q2;void main(){vec4 f=texelFetch(near,ivec2(int(b.y)%14,int(b.y)/14),0);vec3 d=a.xyz-cameraPosition;float z=length(d.xz);if(f.r>.5||z>reach){gl_Position=vec4(2.,2.,2.,1.);return;}vec3 sd=normalize(vec3(-d.z,0.,d.x));float fl=b.z>.5?1.:-1.;w=a.xyz+sd*position.x*a.w+vec3(0.,position.y*a.w,0.);vec2 c=vec2(mod(b.x,${CELLS}.),floor(b.x/${CELLS}.));u=(c+vec2(position.x*fl+.5,position.y)*.992+.004)/${CELLS}.;q2=vec2(position.x*2.,position.y*2.-1.);vec3 fw=normalize(vec3(-d.x,0.,-d.z));n=normalize(sd*q2.x*.95+vec3(0.,q2.y*.8+.25,0.)+fw*.6);r=b.z;tc2=tis[int(b.w)];gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+  const tis = F.names.map(k => new T.Color(KIND[k][0]).multiplyScalar(k.startsWith('spine') ? .80 : 1)), m = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: share({ map: { value: F.pic.t }, near: { value: near }, reach: { value: 900 }, tis: { value: tis }, ti: C('#fff'), tv: { value: new T.Vector4(.9, .9, .4, .3) } }), vertexShader: `attribute vec4 a,b;uniform float reach;uniform vec3 tis[${F.names.length}];varying vec2 u;varying vec3 n,w,tc2;varying float r;varying vec2 q2;void main(){vec3 d=a.xyz-cameraPosition;float z=length(d.xz);if(b.y>.5||z>reach){gl_Position=vec4(2.,2.,2.,1.);return;}vec3 sd=normalize(vec3(-d.z,0.,d.x));float fl=b.z>.5?1.:-1.;w=a.xyz+sd*position.x*a.w+vec3(0.,position.y*a.w,0.);vec2 c=vec2(mod(b.x,${CELLS}.),floor(b.x/${CELLS}.));u=(c+vec2(position.x*fl+.5,position.y)*.992+.004)/${CELLS}.;q2=vec2(position.x*2.,position.y*2.-1.);vec3 fw=normalize(vec3(-d.x,0.,-d.z));n=normalize(sd*q2.x*.95+vec3(0.,q2.y*.8+.25,0.)+fw*.6);r=b.z;tc2=tis[int(b.w)];gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     fragmentShader: `${NOISE}${HAZE}${SHADE}${LITE}${LIT}uniform sampler2D map;varying vec2 u;varying vec3 n,w,tc2;varying float r;varying vec2 q2;void main(){vec4 t=texture2D(map,u);if(t.a<.36)discard;vec3 v=cameraPosition-w;float z=length(v);t.rgb/=max(t.a,.4);vec3 c=t.rgb*t.rgb*tc2*leafy(normalize(n),v/z,vec2(.80,r),1.-cloudS(w.xz));gl_FragColor=vec4(haze(c,w),1.);}` })); m.frustumCulled = false; return m; };
 let shared = null; const RKN = ['crag0', 'crag1', 'crag2', 'crag3', 'crag4'];
 export const flora = () => { if (shared) return shared; const F = { kinds: {}, names: [], rocks: {}, trunk: {} }, add = (k, l, w, h, r, cx = 0, cz = 0) => { F.kinds[k] = { l, w, m: leafMat(k), h, r, cx, cz }; F[k] = [l[0], F.kinds[k].m, l[1]]; if (w[0]) F.trunk[k] = w[0]; };

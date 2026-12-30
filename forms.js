@@ -86,7 +86,7 @@ export const AMBI = {
 /* the mark a blow leaves: p where, d which way, h heavy, k size */
 const T1 = (fx, p, c, n, s) => { for (let i = 0; i < n; i++) fx.put(p, w.set(R() - .5, R() - .4, R() - .5).normalize().multiplyScalar(s * (.4 + R())), rnd(.25, .5), rnd(.10, .2), .03, fx.TI.star4, c, '#ffffff', 1, 4, 2.2, 0, 0, R() * 6, rnd(-6, 6), 1.4); };
 export const MARK = {
-  shihab: (fx, p, d, h, c, c2, f) => { T1(fx, p, c, h ? 14 : 5, h ? 11 : 6); if (f.form === 1) fx.flame(p, h ? 2.2 : 1, c, c2, .4, 1.5); if (f.form === 2) fx.zap(p, h ? 3 : 1.4, c, h ? 7 : 2, .4); if (h) { fx.chart(p, f.form > 2 ? 3.4 : 2.4, c, .55, d, .3); if (f.form === 3) fx.flash(p, c2, 3, .2); } },
+  shihab: (fx, p, d, h, c, c2, f) => { T1(fx, p, c, h ? 14 : 5, h ? 11 : 6); if (f.form === 1) fx.flame(p, h ? 2.2 : 1, c, c2, .4, 1.5); if (f.form === 2) fx.zap(p, h ? 3 : 1.4, c, h ? 7 : 2, .4); if (h) { fx.chart(p, f.form > 2 ? 2.1 : 1.6, c, .38, d, .3); if (f.form === 3) fx.flash(p, c2, 3, .2); } },
   mirror: (fx, p, d, h, c, c2) => { fx.flock(p, 'shard', c, h ? 22 : 6, h ? 9 : 5, h ? .26 : .16, .9, 6, '#ffffff'); if (h) fx.face(p, d, 2.8, .4, fx.TI.web, c); },
   saqr: (fx, p, d, h, c, c2) => { fx.flame(p, h ? 2.4 : 1.1, c, c2, .4, 1.5); fx.flock(p, 'feather', c, h ? 12 : 3, h ? 7 : 4, h ? .26 : .18, 1.1, 1.6, c2); if (h) fx.blast(p, 1.5, c, '#3a2020', { ground: false, n: 3 }); },
   nowara: (fx, p, d, h, c, c2) => { fx.flock(p, 'petal', c, h ? 26 : 7, h ? 8 : 4.5, h ? .18 : .13, 1.2, 1.4, '#ffffff'); if (h) fx.chart(p, 2.2, c, .6, d, .4, 1); },

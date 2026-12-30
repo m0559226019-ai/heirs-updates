@@ -134,5 +134,5 @@ export const build = (key, d2) => { const A = new Actor(key), U = A.mat.uniforms
     A.am.uniforms.c.value.set(f.c); A.am.uniforms.c2.value.set(f.c2 || '#ffffff'); for (const q in dc) if (dc[q]) dc[q].m.visible = +q === i; if (k) { if (!(i in dc)) dc[i] = regal(A.by.chest, key, i, f.c, f.c2); if (dc[i]) { dc[i].t = 0; dc[i].m.visible = true; } } };
   A.veil = () => { if (dc[form]) dc[form].m.visible = false; };
   A.open = v => { if (dc[form]) dc[form].t = v; }; // how far the dress has opened, in seconds
-  A.fxTick = t => { const dt = Math.min(.1, Math.max(0, t - last)); last = t; const q = dc[form]; if (q) { q.t += dt; q.U.o.value = Math.min(1, q.t / .95) * (A.dim ?? 1); q.U.fl.value = Math.sin(t * 1.7) * .07 + Math.min(.35, Math.abs(A.wind.y) * .02); } };
+  A.fxTick = t => { const dt = Math.min(.1, Math.max(0, t - last)); last = t; const q = dc[form]; if (q) { q.t += dt; q.U.o.value = Math.min(1, q.t / .95) * (A.dim ?? 1); q.U.hot.value += ((A.hot ?? 1) - q.U.hot.value) * Math.min(1, dt * 8); q.U.fl.value = Math.sin(t * 1.7) * .07 + Math.min(.35, Math.abs(A.wind.y) * .02); } };
   const end = A.dispose.bind(A); A.dispose = () => { if (horn) horn.traverse(o => { if (o.geometry) o.geometry.dispose(); }); for (const q in dc) if (dc[q]) { dc[q].m.geometry.dispose(); retire(dc[q].m.material, 'dress'); } end(); }; A.setForm(0); return A; };
