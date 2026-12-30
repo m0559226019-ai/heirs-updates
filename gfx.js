@@ -5,7 +5,7 @@ const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), C = c => new T.Color
 
 /* one set of values that every shader in the game reads */
 export const GX = {
-  time: { value: 0 }, see: { value: new T.Vector4(0, 0, 0, 0) }, sun: { value: V3(.5, .8, .3).normalize() }, sunC: { value: C('#fff2dc') }, skyA: { value: C('#8fb4e6') }, gndA: { value: C('#8a7f6a') }, shT: { value: C('#ffffff') },
+  time: { value: 0 }, nite: { value: 0 }, see: { value: new T.Vector4(0, 0, 0, 0) }, sun: { value: V3(.5, .8, .3).normalize() }, sunC: { value: C('#fff2dc') }, skyA: { value: C('#8fb4e6') }, gndA: { value: C('#8a7f6a') }, shT: { value: C('#ffffff') },
   fogC: { value: C('#a9cde8') }, fogS: { value: C('#ffe6c0') }, fogR: { value: new T.Vector4(26, .0030, 1.3, .96) },
   cl: { value: new T.Vector4(0, 0, .0052, .34) }, nz: { value: null }, wind: { value: new T.Vector3(1, .3, 1) },
   sS: { value: null }, sD: { value: null }, sMS: { value: new T.Matrix4() }, sMD: { value: new T.Matrix4() }, sP: { value: new T.Vector4(1 / 2048, 1 / 1024, .06, 1) }, sQ: { value: new T.Vector4(0, 0, 0, 1) },

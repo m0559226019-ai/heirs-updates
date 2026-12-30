@@ -1,5 +1,5 @@
 // palettes and model names, written by the sculpting tools
-export const LOOK = {"shihab": {"pal": ["#d49a72", "#23222f", "#2c2a56", "#e4d8bd", "#a62a42", "#d9a24a", "#5a3427", "#4fead6", "#8d97ad", "#3a2036", "#ffffff", "#39406e"], "core": "#59f0dc", "tx": "shihab", "v9": 1, "tip": "#1d6f7c", "sheen": "#a9b8ff"},
+export const LOOK = {"shihab": {"pal": ["#d49a72", "#1a1826", "#2c2a56", "#e4d8bd", "#a62a42", "#d9a24a", "#5a3427", "#4fead6", "#8d97ad", "#3a2036", "#ffffff", "#39406e"], "core": "#a468ff", "tx": "shihab", "v9": 1, "tip": "#7a4cf0", "sheen": "#a79be0"},
 "saqr": {"pal": ["#e6b592", "#1b3a32", "#8f1c30", "#26232f", "#c23a3a", "#dcae4e", "#3a2430", "#ff7a3c", "#a9a4b0", "#4a1626", "#ffffff", "#5c1a2a"], "core": "#ff5a3c", "tx": "saqr", "v9": 1, "tip": "#3fa07c", "sheen": "#b8f0d8"},
 "nowara": {"pal": ["#b97a54", "#c84a68", "#f6ead2", "#e2604e", "#c9b48a", "#e6ad48", "#2d3658", "#ff7ab8", "#c2c6d2", "#2f7f88", "#ffffff", "#f2c14e"], "core": "#ff86a8", "tx": "nowara", "v9": 1, "tip": "#ff9a4a", "sheen": "#ffd6e4"},
 "sakhr": {"pal": ["#a87452", "#2e2624", "#4f5f74", "#5a4636", "#c98a3c", "#c79a4a", "#4a352a", "#ffb43c", "#8d8a86", "#59606b", "#ffffff", "#7a4a34"], "core": "#ffb04a", "tx": "sakhr", "v9": 1, "tip": "#7a6250", "sheen": "#d8c0a8"},

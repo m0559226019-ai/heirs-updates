@@ -185,7 +185,9 @@ void main(){
   vec3 A=amb(N,ao*mix(.55,1.,cav));vec3 dk=df*mix(vec3(1.),normalize(df+.02)*1.45,.55);vec3 col=dk*A*tint*mix(.30,1.,ao*cav)*vec3(.94,.92,1.08)+df*sunC*1.22*dl*sh+sp*sunC*nl*sh*1.12;
   if(tr>0.)col+=al*vec3(1.15,.85,.6)*sunC*tr*(pow(clamp(dot(V,-normalize(sun+N0*.35)),0.,1.),3.)*.9+max(-nl0,0.)*.42)*sh;
   vec3 R=reflect(-V,N);vec3 br=F0*(1.-.35*r)+(max(vec3(1.-r),F0)-F0)*pow(1.-nv,5.);col+=envL(R,r)*br*ao*mix(.3,1.,cav)*(1.-.25*r);
-  {float fr=1.-nv,rm=smoothstep(.52,.90,fr)*ao*cav;col+=(al*.55+.05)*(skyA*.75+sunC*.35*smoothstep(-.5,.4,nl0))*rm*.75+coreC*(al*.6+.06)*rm*rimK;}
+  {float fr=1.-nv,rm=smoothstep(.52,.90,fr)*ao*cav;col+=(al*.55+.05)*(skyA*.75+sunC*.35*smoothstep(-.5,.4,nl0))*rm*.75+coreC*(al*.6+.06)*rm*rimK;
+   // the night-born: violet along the far edge and their own light in the near one
+   col*=mix(vec3(1.),vec3(.80,.74,1.02),.55*(1.-nl));col+=vec3(.30,.10,.85)*smoothstep(.58,.82,fr)*ao*.34+coreC*smoothstep(.72,.86,fr)*ao*.55;}
   if(lum){float e=dot(S.rgb,vec3(.6667)),p=.88+.12*sin(time*2.2+vO.y*2.);vec3 h=coreC*e*e;h=mix(h,vec3(1.,.97,.90)*e*1.1,smoothstep(1.05,1.75,e)*.55);col=col*.25+h*p*min(glow,3.)*.92;}
   if(crack>0.&&!lum){vec3 q=vO*1.6;float a=texture2D(nz,q.xy*.9+q.z*.3).g,b=texture2D(nz,q.zy*1.1+.37).g,n=abs(a-.5)+abs(b-.5)*.7,c=smoothstep(.075*crack,.0,n)*smoothstep(.2,.6,texture2D(nz,q.xy*.25+.3).r+crack*.25);col=mix(col,coreC*2.4,c);}
   if(pw>0.){float e=texture2D(nz,vec2(vP.x*.35+vP.z*.35,vP.y*.28-time*.55)).g,fr=1.-nv;col+=coreC*pw*(pow(fr,2.2)*1.3+smoothstep(.62,.80,e)*.45*(.3+fr));}
@@ -195,7 +197,7 @@ const own = o => ({ inkW: { value: 1 }, flash: { value: 0 }, glow: { value: 1.6 
 const inked = (m, U, vs, fs) => { m.userData.ink = new T.ShaderMaterial({ defines: { INK: 1 }, uniforms: U, vertexShader: vs, fragmentShader: fs, side: T.BackSide }); return m; };
 export const makeToon2 = (l, map, lmap, o = {}) => { const U = share({ pal: pals(l.pal), headC: { value: new T.Vector3(...(o.head || [0, 1.55, 0])) }, mT: { value: o.mT || null }, mS: { value: o.mS || new T.Vector2(1, 1) }, mw: { value: new Float32Array(7) }, v9: { value: l.v9 ? 1 : 0 }, tipC: { value: new T.Color(l.tip || l.pal[1]) }, hairS: { value: new T.Color(o.sheen || l.sheen || '#ffffff').multiplyScalar(.62) }, map: { value: map }, lmap: { value: lmap }, ...own({ core: o.core || l.core }) }); const m = inked(new T.ShaderMaterial({ uniforms: U, vertexShader: VERT2, fragmentShader: FRAG2 }), U, VERT2, INKF2); m.userData.v2 = true; return m; };
 const flat4 = (...c) => { const t = new T.DataTexture(new Uint8Array(c), 1, 1); t.needsUpdate = true; return t; }; let N1, N2;
-export const makeBeast = (pal, k, h, o = {}) => { N1 = N1 || flat4(128, 128, 230, 255); N2 = N2 || flat4(188, 188, 188, 170); return new T.ShaderMaterial({ uniforms: share({ pal: pals(pal), tk: { value: k || N1 }, th: { value: h || N2 }, rich: { value: o.rich ?? 1. }, rimK: { value: o.rimK ?? .35 }, ...own(o) }), vertexShader: VERT3, fragmentShader: FRAG3 }); };
+export const makeBeast = (pal, k, h, o = {}) => { N1 = N1 || flat4(128, 128, 230, 255); N2 = N2 || flat4(188, 188, 188, 170); return new T.ShaderMaterial({ uniforms: share({ pal: pals(pal), tk: { value: k || N1 }, th: { value: h || N2 }, rich: { value: o.rich ?? 1. }, rimK: { value: o.rimK ?? .7 }, ...own(o) }), vertexShader: VERT3, fragmentShader: FRAG3 }); };
 const NOLAY = Array(12).fill(-1);
 export const makeToon = (pal, map, o = {}) => { const U = share({ pal: pals(pal), kind: { value: o.kind || KIND }, hide: { value: o.hide || 0 }, lay: { value: o.lay || NOLAY }, uvR: { value: new T.Vector4(0, .5, .5, .5) }, map: { value: map || null }, surf: SURF, hue: HUE, ...own(o) }); return inked(new T.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG }), U, VERT, INKF); };
 
