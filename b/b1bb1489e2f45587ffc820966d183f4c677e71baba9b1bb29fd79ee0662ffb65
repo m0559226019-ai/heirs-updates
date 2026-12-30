@@ -241,7 +241,11 @@ export const makePlain = (layer = 6, o = {}) => new T.ShaderMaterial({ defines: 
   vO=q.xyz;vM=vN;
   #endif
   gl_Position=projectionMatrix*viewMatrix*q;}`,
-  fragmentShader: `${NOISE}${SURF_GL}${HAZE}${SHADE}${LITE}uniform vec3 ti;uniform vec4 cap;uniform float ly,sc,gl;varying vec3 vN,vP,vC,vO,vM;void main(){vec3 N0=normalize(vN),N=N0;vec3 tc=cameraPosition-vP;float z=length(tc);vec3 q=normalize(vM),q0=q;vec4 s=tri(vO*sc,q,ly,mix(1.,.4,smoothstep(20.,110.,z)));N=normalize(N0+q-q0);vec3 b=vC*ti*HU.rgb*2.;
+  fragmentShader: `${NOISE}${SURF_GL}${HAZE}${SHADE}${LITE}uniform vec3 ti;uniform vec4 cap,see;uniform float ly,sc,gl;varying vec3 vN,vP,vC,vO,vM;void main(){
+  #ifdef WIND
+  if(see.w>.5){vec3 r9=see.xyz-cameraPosition,q9=vP-cameraPosition;float L9=length(r9);r9/=L9;float t9=dot(q9,r9);if(t9<L9-.6){float o9=length(q9-r9*t9)*L9/max(t9,.6);if(o9<2.2&&texture2D(nz,gl_FragCoord.xy/256.).a>smoothstep(.8,2.2,o9)*.88+.10)discard;}}
+  #endif
+  vec3 N0=normalize(vN),N=N0;vec3 tc=cameraPosition-vP;float z=length(tc);vec3 q=normalize(vM),q0=q;vec4 s=tri(vO*sc,q,ly,mix(1.,.4,smoothstep(20.,110.,z)));N=normalize(N0+q-q0);vec3 b=vC*ti*HU.rgb*2.;
   #ifdef CAP
   float cp=smoothstep(.50,.82,N0.y+(s.b-.5)*.9+(texture2D(nz,vP.xz*.21).g-.5)*.5)*cap.a;b=mix(b,cap.rgb*(.75+.5*texture2D(nz,vP.xz*.6).r),cp);
   #endif
