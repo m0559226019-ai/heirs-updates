@@ -236,7 +236,7 @@ dab3: أنتعلّم الأغنية من جمل؟
 sabr: وبأدب. إنّه يغضب.
 r caravan bones 80 | امشِ خلف عنتر على إيقاع الحُداء
 s bones 4 | أكمِل الحُداء على أحجار وادي العظام
-w bones scorp*3+golem*1,golem*2+scorp*3,golem*3+lamp*2 | أرسل الصمت وحوشه. احمِ الأحجار
+w bones scorp*3+golem*1,golem*2+scorp*3,golem*3+lamp*2 | أرسل الصمت وحوشه. ادحرها
 t rayhana | استيقظت ريحانة
 rayhana: من سمح لعنتر أن يغنّي؟!
 me: لقد أنقذ الواحة.

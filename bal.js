@@ -33,5 +33,5 @@ export const storyLv = u => Math.round(1 + 65 * Math.pow(u, .93));
 export const REST = { snatch: 6, pulse: 8, horn: 9, coils: 13, rift: 13, wings: 15, flurry: 17, reap: 17, ava: 19, web: 21, rain: 21, wamid: 22, dbreath: 21, karm: 23, shield: 22, bast: 25, sword: 28, azure: 42, zero: 46 };
 // a kill gives part of the rest back, a miss does not cost the whole of it, clean fighting shortens it, and out of a fight all rest is quick
 export const BACK = { kill: .07, own: .11, max: .45, miss: .45, dodge: 1.1, blow: .22, calm: 2.6 };
-export const UPS = { a: { n: 'قوّة الضرب', s: 'يزداد ضرر كلّ ضربة', ic: 'fist' }, h: { n: 'الصحّة', s: 'تحتمل ضرباتٍ أكثر', ic: 'heart' }, e: { n: 'الشحن', s: 'يعود الشحن أسرع ويصمد درعك أطول', ic: 'pulse' }, s: { n: 'الضربة الخاصّة', s: 'يزداد ضرر الخاصّة والقاضية', ic: 'star' } };
+export const UPS = { a: { n: 'قوّة الضرب', s: 'يزداد ضرر كلّ ضربة', ic: 'fist' }, h: { n: 'الصحّة', s: 'تحتمل ضرباتٍ أكثر', ic: 'heart' }, e: { n: 'الشحن', s: 'يعود الشحن أسرع ويصمد درعك أطول', ic: 'pulse' }, s: { n: 'الضربة الخاصّة', s: 'يزداد ضرر الخاصّة والقاضية والمهارات', ic: 'star' } };
 export const upCost = n => 50 + n * 42 + n * n * 5, upCap = rk => 3 + rk * 3;

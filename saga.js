@@ -12,7 +12,7 @@ const say = l => { const m = l.match(/^(?:([12]) )?([a-z_][a-z_0-9]*): (.*)$/); 
 const kinds = s => s.split(',').map(q => q.split('+').flatMap(z => { const [m, n] = z.split('*'); return Array(+n || 1).fill(m); }));
 const step = h => { const [cmd, hint] = h.split('|').map(s => s.trim()), [k, ...a] = cmd.split(' '), o = { h: hint }, opt = a.filter(x => x.includes('=')), w = a.filter(x => !x.includes('=')); for (const x of opt) { const [n, v] = x.split('='); o[n] = isNaN(v) ? v : +v; }
   switch (k) { case 't': return { ...o, k: 'talk', n: w[0], d: [] }; case 't*': return { ...o, k: 'talk', n: w[0], d: [], mu: 'heart' }; case 'go': return { ...o, k: 'go', at: w[0], d: [] }; case 'k': return { ...o, k: 'kill', m: w[0], r: w[1], c: +w[2] }; case 'g': return { ...o, k: 'get', c: +w[0], at: w[1], item: w.slice(2).join(' ') };
-    case 'w': { const l = kinds(w[1]); return { ...o, k: 'wave', at: w[0], w: l, c: l.length }; } case 'p': { const l = kinds(w[1]); return { ...o, k: 'wave', def: 1, at: w[0], w: l, c: l.length }; } case 'r': return { ...o, k: 'race', a: w[0], at: w[1], t: +w[2] || 0 }; case 's': return { ...o, k: 'seq', at: w[0], c: +w[1] || 3 }; case 'l': return { ...o, k: 'look', at: w[0], l: [[]], c: 0 };
+    case 'w': { const l = kinds(w[1]); return { ...o, k: 'wave', at: w[0], w: l, c: l.length }; } case 'p': { const l = kinds(w[1]); return { ...o, k: 'wave', def: 1, at: w[0], w: l, c: l.length }; } case 'r': return { ...o, k: 'race', a: w[0], at: w[1], t: +w[2] || 0 }; case 's': return { ...o, k: 'seq', at: w[0], c: Math.min(3, +w[1] || 3) }; case 'l': return { ...o, k: 'look', at: w[0], l: [[]], c: 0 };
     case 'e': return { ...o, k: 'esc', n: w[0], a: w[1], at: w[2], w: w[3] ? kinds(w[3]) : [], d: [] }; case 'f': return { ...o, k: 'tail', n: w[0], a: w[1], at: w[2], d: [] }; case 'h': return { ...o, k: 'hunt', m: w[0], at: w[1], nm: w.slice(2).join(' ').replace(/_/g, ' ') }; case 'x': return { ...o, k: 'dive', at: w[0], th: w[1], rooms: w[2], l: [[]], d: [] };
     case 'd': return { mf: 1, ef: 1, ...o, k: 'duel', e: w[0], a: w[1], at: w[2], pre: [], post: [] }; case 'b': return { ...o, k: 'beast', b: w[0] }; case 'i': return { ...o, k: 'light', s: +w[0] }; } throw new Error('saga: ' + h); };
 export const read = (txt, on) => { let q = null, st = null, into = null, ch = null, ins = -1; for (const raw of txt.split('\n')) { const l = raw.trim(); if (!l || l.startsWith('#')) continue;
@@ -62,6 +62,28 @@ export const LATE = at(30) + 1, LAST = idx('deep6') + 1; // the second part star
 const after = s => s.after === '-' || s.after === undefined ? 0 : isNaN(s.after) ? idx(s.after) + 1 : at(+s.after) + 1;
 export const SIDE = OLDS.map(s => ({ ...s, need: s.need ? at(s.need - 1) + 1 : 0 }));
 read(ODDS, { ...none, quest: q => { SIDE.push(q); q.need = after(q); } }); read(ODDS2, { ...none, quest: q => { SIDE.push(q); q.need = after(q); } }); SIDE.forEach(fix); SIDE.forEach(q => pace(q, false)); SIDE.forEach(q => { q.lv = MAIN[Math.min(MAIN.length - 1, q.need)].lv; }); SIDE.sort((a, b) => a.need - b.need);
+// Where the singing stones once stood a guardian waits now. The step keeps its number, so every save keeps its place.
+const GUARD = {
+  lessons2: { m: 'scorp', at: 'well', nm: 'مبتلع الصفير', n: 1, h: 'وحشٌ عند البئر يبتلع صفير النيازك. اهزمه لتسمعها' },
+  lens: { m: 'shade', at: 'light', nm: 'كاسر الزجاج', mod: 'swift', n: 2, h: 'لحق ظلٌّ بالعدسة إلى المنارة. اهزمه قبل أن يكسرها' },
+  tune: { m: 'lamp', at: 'light', nm: 'سارق النغمة', mod: 'leech', n: 2, h: 'سرق قنديلٌ بقيّة اللحن. اهزمه لتعود' },
+  exile: { m: 'crab', at: 'port', nm: 'حارس الرصيف', mod: 'plate', n: 1, h: 'سلطعونٌ ضخمٌ يحجب ضوء سُهيل عن الماء. اهزمه' },
+  lastorder: { m: 'rust', at: 'tower', nm: 'حامل المفتاح', mod: 'plate', with: 'lamp', n: 2, h: 'مفتاح الصندوق مع حارسٍ من صدأ. خذه منه' },
+  writtenvoices: { m: 'ape', at: 'abbey', nm: 'كاسر الألواح', mod: 'burst', with: 'moth', n: 2, h: 'ما زال من حطّم الألواح قرب الدير. اهزمه' },
+  breath: { m: 'golem', at: 'cave', nm: 'حابس النَفَس', mod: 'plate', with: 'moth', n: 2, h: 'عملاقٌ يحبس نَفَس النجم. اهزمه ليتحرّر' },
+  salem2: { m: 'shade', at: 'nag3', nm: 'لصّ النوى', mod: 'swift', with: 'hound', n: 2, h: 'ظلٌّ يريد نواة سالم. لا تدعه يأخذها' },
+  hush3: { m: 'mant', at: 'nag3', nm: 'كاتم الرحى', mod: 'swift', with: 'shade', n: 2, h: 'شيءٌ أسكت الرحى وأخاف العصافير. اهزمه' },
+  dune2: { m: 'serp', at: 'bones', nm: 'مبتلعة الحُداء', mod: 'burst', with: 'scorp', n: 2, h: 'أفعى تقطع طريق الأغنية. اهزمها' },
+  tide2: { m: 'lamp', at: 'port', nm: 'آخر الجوقة', mod: 'leech', with: 'crab', n: 3, h: 'بقي قنديلٌ واحدٌ يشرب صوت يَمّ. أسقِطه' },
+  call3: { m: 'rust', at: 'graves', nm: 'كاتم النداء', mod: 'plate', n: 2, h: 'درعٌ فارغٌ يمنع النداء أن يصل إلى الحرّاس. اهزمه' },
+  namesnow: { m: 'shade', at: 'abbey', nm: 'ماحي الأسماء', mod: 'leech', with: 'moth', n: 3, h: 'ظلٌّ يمحو الأسماء عن القبور. اهزمه' },
+  bell2: { m: 'ape', at: 'abbey', nm: 'قابض الجرس', mod: 'plate', with: 'moth', n: 2, h: 'غولٌ يمسك الجرس كي لا يرنّ. اهزمه' },
+  deep2: { m: 'spid', at: 'wound', nm: 'ناسجة الكابوس', mod: 'leech', with: 'shade', n: 2, h: 'كابوسٌ ينسج الصمت حول كسوف. مزّقه' },
+  allsing: { m: 'mant', at: 'wound', nm: 'قاطع الأغنية', mod: 'swift', with: 'shade', n: 3, h: 'جاء من يقطع الأغنية بنصاله. اهزمه' },
+  firstlaw: { m: 'spid', at: 'heart', nm: 'حارسة القصاصات', mod: 'swift', with: 'rust', n: 2, h: 'القصاصات عالقةٌ في خيوط ناسجةٍ قديمة. خذها منها' },
+  camel: { m: 'ram', at: 'crater', nm: 'خصم عنتر', n: 1, h: 'كبشٌ يضايق عنتر. اهزمه أمامه كي يرضى' },
+  lullaby1: { m: 'shade', at: 'light', nm: 'مقلق المنارة', mod: 'swift', n: 1, h: 'ظلٌّ يدور حول المنارة ولا يدع أحدًا ينام. اهزمه' } };
+for (const q of [...MAIN, ...SIDE]) q.s.forEach((s, i) => { if (s.k !== 'seq') return; const g = GUARD[q.id]; if (!g) throw new Error('no guardian: ' + q.id); q.s[i] = { k: 'hunt', ...g, ...(g.at === 'heart' ? { star: 1 } : {}) }; });
 { const n = {}; for (const q of MAIN) n[q.lv] = (n[q.lv] || 0) + 1; for (const q of MAIN) q.sh = .68 / n[q.lv]; for (const q of SIDE) q.sh = .16; } // how much of a level each quest is worth
 const place7 = s => { if (s.pc) return s; s.pc = 1; for (const id in s.act || {}) { const q = id === 'm' ? MAIN[s.q] : SIDE.find(q => q.id === id), m = q && PACE[id === 'm' ? key(q) : id], a = s.act[id]; if (m && a) { const n = Math.min(q.s.length - 1, m[a.s] ?? 0); if (n !== a.s) { a.s = n; a.c = 0; a.g = []; } } } return s; };
 export const migrate = s => place7(older(s)); const older = s => { if (s.sv === 3) return s; s.pc = 1; if (s.at > 0) s.ov = { fin: s.sv === 2 ? s.q >= V5.length : s.q >= OLD.length, lv: s.lv || 1 }; if (s.sv === 2) { s.q = s.q >= V5.length ? LAST : Math.max(0, MAIN.findIndex(q => key(q) === V5[s.q])); } else s.q = s.q >= OLD.length ? LATE : Math.max(0, at(s.q)); const side = {}; for (const k in s.act) if (k !== 'm' && SIDE.some(q => q.id === k)) side[k] = { s: 0, c: 0 }; s.act = { m: { s: 0, c: 0 }, ...side }; if (s.q >= MAIN.length) delete s.act.m; s.sv = 3; return s; };
