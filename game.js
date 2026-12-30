@@ -37,7 +37,7 @@ const $ = i => document.getElementById(i), R = Math.random, rnd = (a, b) => a + 
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* settings the player can change; kept on the device */
-const cfg = { sx: 1, sy: 1, iy: 0, js: 1, bs: 1, op: .9, ac: 1, fy: 1, as: 1, vb: 1, sh: 1, q: -1, cz: 1, fr: 60, hd: 1, nm: '', tn: 0, vo: 1, tk: 1, fw: 1, rn: 0, vl: 1 }; try { Object.assign(cfg, JSON.parse(localStorage.getItem('wsh_cfg') || '{}')); } catch (e) { } cfg.fw = 1;
+const cfg = { sx: 1, sy: 1, iy: 0, js: 1, bs: 1, op: .9, ac: 1, fy: 1, as: 1, vb: 1, sh: 1, q: -1, cz: 1, fr: 60, hd: 1, nm: '', tn: 0, vo: 1, tk: 1, fw: 1, rn: 0, vl: 1, lk: 0 }; try { Object.assign(cfg, JSON.parse(localStorage.getItem('wsh_cfg') || '{}')); } catch (e) { } cfg.fw = 1;
 const buzz = ms => { if (cfg.vb) try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { } }, btn = { hit: false, dodge: false, chg: false, grd: false, ki: false }; setHard(cfg.hd);
 
 /* renderer */
@@ -107,7 +107,7 @@ const canD = (f, i) => i !== f.form && i >= 0 && i <= f.maxForm && (i < f.form |
 const transform = (f, far, to) => { const o = foe(f), i = to || Math.min(f.maxForm, f.form + 1); if (mode !== 'play') return; if (N && !far) N.tell('f', [i, 0]); f.core = Math.max(0, f.core - costD(f, i)); f.hp = Math.min(100, f.hp + 16); calmDown(f, o); apart(f, o, 7); set(f, 'cine'); set(o, 'idle'); stage.wake(f, o, i, f.woke === i, () => { f.en = 100; }); f.woke = i; direct(f, o); };
 const share1 = (f, o, k) => { const d = k * force(f, o) * (f.ups || 1) * (o.gk || 1) / (N && !f.player ? (fight.k1 || 1) / (fight.k2 || 1) : 1); o.hp = Math.max(N && !o.player ? .5 : 0, o.hp - d); };
 // the skills of the road, brought into the ring: each phone plays them for both sides, and only the one who is struck counts the blow
-const SKD = {
+const DSK = { karm: .6, wamid: .55, dbreath: .36, dawn: .34 }, SKD = {
   pulse: { L: .5, clip: 'pound', go(f, o) { if (!f.n && f.t > .1) { f.n = 1; mid(f, a); const c1 = form(f).c; fx.shock(a, c1, 11, .5); fx.ring(b.copy(f.p).setY(f.p.y + .3), '#ffffff', 9, null, .35); fx.burst(a, c1, 50, 16, .45); bam(.4); sfx.boom(.6); if (f.p.distanceTo(o.p) < 6.4) { b.copy(o.p).sub(f.p).setY(0).normalize(); hurt(o, 5, V(b.x * 24, 9, b.z * 24), true); } } } },
   snatch: { L: .42, clip: 'dodgeF', go(f, o) { if (!f.n) { f.n = 1; f.aim.copy(o.p).sub(f.p).setY(0).normalize(); sfx.dash(); f.hit = 0; } f.inv = Math.max(f.inv, .15); f.v.copy(f.aim).multiplyScalar(f.t < .3 ? 42 : 6); mid(f, a); fx.spark(a, V(), form(f).c, .42, 1.8); if (!f.hit && f.p.distanceTo(o.p) < 2.2) { f.hit = 1; hurt(o, 5.5, V(f.aim.x * 12, 5, f.aim.z * 12), false); } } },
   shield: { L: .4, clip: 'ul_fist', go(f) { if (!f.n) { f.n = 1; f.sh = 14; f.sht = 7; mid(f, a); fx.shock(a, '#dff6ff', 4, .5); sfx.guard(); } } },
@@ -118,7 +118,7 @@ const SKD = {
 // in a duel the lords' arts strike the one who stands across
 const relD = f => { const o = foe(f), at1 = p => Math.hypot(o.p.x - p.x, o.p.z - p.z), dir1 = p => { c2b.set(o.p.x - p.x, 0, o.p.z - p.z); return c2b.lengthSq() < .01 ? c2b.copy(f.dir) : c2b.normalize(); }; return {
   face(g, r) { f.aim.copy(o.p).sub(f.p).setY(0).normalize(); f.dir.copy(f.aim); return f.p.distanceTo(o.p) < r ? o : null; },
-  area(p, r, dm, q = {}) { if (at1(p) > r + .9 || Math.abs(o.p.y - p.y) > 9) return; if (q.once) { if (f.hit) return; f.hit = 1; } const d = dir1(p), hv = !!(q.heavy || q.once), kb = (q.kb ?? 6) * (hv ? 1.5 : .3), v = V(d.x * kb, hv ? (q.up ?? 6) * 1.2 : 0, d.z * kb); f.combo = 1; hurt(o, dm * .72, v, hv, !!q.soft); if (q.hold && o.hp > 0) o.sz = 1.1; },
+  area(p, r, dm, q = {}) { if (at1(p) > r + .9 || Math.abs(o.p.y - p.y) > 9) return; if (q.once) { if (f.hit) return; f.hit = 1; } const d = dir1(p), hv = !!(q.heavy || q.once), kb = (q.kb ?? 6) * (hv ? 1.5 : .3), v = V(d.x * kb, hv ? (q.up ?? 6) * 1.2 : 0, d.z * kb); f.combo = 1; hurt(o, dm * .72 * (DSK[f.sk] || 1), v, hv, !!q.soft); if (q.hold && o.hp > 0) o.sz = 1.1; },
   pull(p, r, s) { if (at1(p) < r && at1(p) > 1.4 && o.st !== 'cine' && o.inv <= 0) { const d = dir1(p); o.v.x -= d.x * s * .35; o.v.z -= d.z * s * .35; } }, near: (p, r) => at1(p) < r ? [o] : [], guard(g, t) { f.sh = 16; f.sht = Math.min(7, t); }, heal(g, n) { f.hp = Math.min(100, f.hp + n * .35); }, open: () => f.sht > 0 && f.sh > 0,
   bullet(g, p, v, r, home, col, dm) { const q = fire(f, { r, dmg: dm * .72, home: 2.2 }); if (q) { q.p.copy(p); q.v.copy(v).multiplyScalar(1.3); } }, walk(g, s) { b.copy(o.p).sub(f.p).setY(0); if (b.lengthSq() > 3) b.normalize().multiplyScalar(s); else b.set(0, 0, 0); f.v.x = b.x; f.v.z = b.z; } }; };
 const addRelics = R9 => { for (const id in R9.SK) { const q = R9.SK[id]; SKD[id] = { L: q.L, clip: q.clip, go(f) { if (!f.n) { f.rx = relD(f); f.hit = 0; } if (f.rx) q.go(f, f.rx, 1); } }; } };
@@ -339,7 +339,7 @@ ui('onl', () => rpg.old() ? oldSave() : lobby0());
 
 /* settings */
 let own = null; const skinUi = () => { const r = document.documentElement.style; r.setProperty('--bs', Math.min(cfg.bs, (H - 28 - Math.min(106, H * .3)) / 198).toFixed(3)); r.setProperty('--op', cfg.op); own && own.apply(); };
-skinUi(); addEventListener('resize', () => skinUi()); let optBack = null; setVol(cfg.vl); const keepCfg = () => { setVol(cfg.vl); try { localStorage.setItem('wsh_cfg', JSON.stringify(cfg)); } catch (e) { } skinUi(); };
+skinUi(); addEventListener('resize', () => skinUi()); let optBack = null; setVol(cfg.vl); const keepCfg = () => { setVol(cfg.vl); try { localStorage.setItem('wsh_cfg', JSON.stringify(cfg)); } catch (e) { } skinUi(); }, lkUi = () => { const e = $('lkB'); e.classList.toggle('on', !!cfg.lk); e.setAttribute('aria-pressed', !!cfg.lk); }; lkUi(); $('lkB').addEventListener('click', () => { startAudio(); cfg.lk = cfg.lk ? 0 : 1; keepCfg(); lkUi(); sfx.ui(); rpg.toast(cfg.lk ? 'قُفل المنظر. لا تدور الكاميرا إلّا بإصبعك' : 'فُتح المنظر. تلتفّ الكاميرا معك من تلقائها', 2400); });
 const slider = (t, k, lo, hi, st, say3) => { const e = document.createElement('label'), h = document.createElement('b'), i = document.createElement('input'), o = document.createElement('span'); e.className = 'opt'; h.textContent = t; i.type = 'range'; i.min = lo; i.max = hi; i.step = st; i.value = cfg[k]; const f = () => o.textContent = say3 ? say3(+i.value) : Math.round(i.value * 100) + '%'; f(); i.oninput = () => { cfg[k] = +i.value; f(); keepCfg(); }; e.append(h, i, o); return e; };
 const choice = (t, k, l, fn) => { const e = document.createElement('div'), h = document.createElement('b'), q = document.createElement('div'); e.className = 'opt'; h.textContent = t; q.className = 'seg'; for (const [v, n] of l) { const x = document.createElement('button'); x.textContent = n; x.setAttribute('aria-pressed', cfg[k] === v); x.onclick = () => { cfg[k] = v; keepCfg(); sfx.ui(); fn && fn(v); [...q.children].forEach((y, i) => y.setAttribute('aria-pressed', l[i][0] === v)); }; q.append(x); } e.append(h, q); return e; };
 // starting over asks twice
