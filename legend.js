@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { STORM } from './land.js';
 import { makeHeaven } from './heaven.js';
+import { makeArts7 } from './arts7.js';
 const V = () => new T.Vector3(), a = V(), b = V(), w = V(), R = Math.random, rnd = (x, y) => x + R() * (y - x);
 export const LEGEND = {
   kirin: { c: '#ff5a1c', c2: '#ffc45a', bones: ['neck', 'neck', 'head', 'tl1', 'tl3', 'fftL', 'fftR', 'bftL', 'bftR'], fire: 1, sky: '#ff4a24' },
@@ -9,6 +10,13 @@ export const LEGEND = {
   draco: { c: '#ffa21c', c2: '#fff0b0', bones: ['neck', 'head', 'n1', 'chest', 'hips', 'tl0', 'tl1', 'tl2', 'tl3', 'tl4', 'tl5'], fire: 1, sky: '#ffa030' },
   king: { c: '#2f8cff', c2: '#c8ecff', bones: ['chest', 'head', 'arL', 'arR', 'foL', 'foR', 'thL', 'thR', 'shL', 'shR'], fire: 1, sky: '#2466ff', calm: .6, eye: .20 },
   emperor: { c: '#ffae24', c2: '#fff0b8', bones: ['chest', 'head', 'arL', 'arR', 'foL', 'foR', 'thL', 'thR', 'shL', 'shR'], fire: 1, sky: '#d89018', calm: .6, eye: .085, halo: 1, sky2: '#c01818', w: ['#ff7a0c', '#ff9c1c', '#ffe08a', '#ffb83a'], w2: ['#c80812', '#f0201a', '#ff9a5a', '#ff4a26'] },
+  e_salaf: { c: '#8a4cff', c2: '#e0ccff', bones: ['chest', 'head', 'arL', 'arR', 'foL', 'foR', 'thL', 'thR', 'shL', 'shR'], calm: .7, eye: .16, zap: 1, sky: '#7a3cff', art: 'صعود الرعد الأرجوانيّ' },
+  e_zalam: { c: '#e01030', c2: '#f4f4ff', bones: ['chest', 'head', 'arL', 'arR', 'foL', 'foR', 'thL', 'thR', 'shL', 'shR'], calm: .7, eye: .16, zap: 1, sky: '#3a0610', art: 'الرعد الأسود' },
+  e_lahab: { c: '#ff6a14', c2: '#ffe08a', bones: ['chest', 'head', 'arL', 'arR', 'foL', 'foR', 'thL', 'thR', 'shL', 'shR'], calm: .7, eye: .16, fire: 1, sky: '#ff6a1c', art: 'غضب الشمس' },
+  e_jalid: { c: '#5ac8ff', c2: '#ffffff', bones: ['chest', 'head', 'arL', 'arR', 'foL', 'foR', 'thL', 'thR', 'shL', 'shR'], calm: .7, eye: .16, cold: 1, sky: '#5a9ae8', art: 'رعد الصقيع' },
+  e_jabal: { c: '#6ade6a', c2: '#f0ffd0', bones: ['chest', 'head', 'arL', 'arR', 'foL', 'foR', 'thL', 'thR', 'shL', 'shR'], calm: .7, eye: .16, cold: 1, sky: '#5a8a4a', art: 'زلزال الأرض' },
+  e_riyah: { c: '#3affc0', c2: '#f0fff8', bones: ['chest', 'head', 'arL', 'arR', 'foL', 'foR', 'thL', 'thR', 'shL', 'shR'], calm: .7, eye: .16, zap: 1, sky: '#3aa890', art: 'رعد الريح' },
+  e_zaman: { c: '#ffd060', c2: '#8ab8ff', bones: ['chest', 'head', 'arL', 'arR', 'foL', 'foR', 'thL', 'thR', 'shL', 'shR'], calm: .7, eye: .16, cold: 1, sky: '#c8a040', art: 'ساعة النهاية' },
   malik: { c: '#2f8cff', c2: '#c8ecff', bones: ['head', 'head', 'chest', 'chest', 'arL', 'arR', 'tl3', 'foL', 'foR'], fire: 1, sky: '#2a6cff' },
 };
 // m: the beast as the world keeps it; near: how far the hero is
@@ -23,16 +31,19 @@ export const presence = (m, fx, dt, near, eyes) => {
 };
 
 /* how they fight. X: what the world lends: fx, sfx, hazard(m, x, z, reach, delay, ring), hurt(m, force, dx, dz), floor(x, z), bam(k) */
-export const PATS = { kirin: ['gallop', 'triple', 'leap', 'slam', 'triple'], fenix: ['storm', 'dive', 'volley', 'storm', 'nova', 'dive'], draco: ['breath', 'comet', 'slam', 'breath', 'volley', 'comet'], malik: ['lunge', 'spiral', 'blink', 'wall', 'lunge', 'azure', 'leap'], emperor: ['erase', 'truth', 'rift', 'lunge', 'gaze', 'domain', 'cage', 'rift', 'erase', 'lunge'], haris: ['slam', 'leap', 'quake', 'boulder', 'charge'] };
-export const isLegend = k => k === 'kirin' || k === 'fenix' || k === 'draco' || k === 'malik' || k === 'emperor';
+export const PATS = { kirin: ['gallop', 'triple', 'leap', 'slam', 'triple'], fenix: ['storm', 'dive', 'volley', 'storm', 'nova', 'dive'], draco: ['breath', 'comet', 'slam', 'breath', 'volley', 'comet'], malik: ['lunge', 'spiral', 'blink', 'wall', 'lunge', 'azure', 'leap'], emperor: ['erase', 'truth', 'rift', 'lunge', 'gaze', 'domain', 'cage', 'rift', 'erase', 'lunge'], haris: ['slam', 'leap', 'quake', 'boulder', 'charge'],
+  sadim: ['volley', 'comet', 'dive', 'nova', 'spiral'], aqrabn: ['slam', 'spiral', 'charge', 'wall', 'quake'], imlaq: ['triple', 'boulder', 'slam', 'seals', 'leap'], naslk: ['lunge', 'blink', 'swords', 'spiral', 'lunge', 'violet'],
+  salaf: ['violet', 'abyss', 'covenant', 'lunge', 'genesis', 'worms', 'seals', 'elixir', 'violet', 'blink'], zalam: ['violet', 'blink', 'lunge', 'storm', 'swords', 'violet', 'worms'], lahab: ['comet', 'wall', 'azure', 'spiral', 'lunge', 'elixir', 'comet'], jalid: ['swords', 'spiral', 'seals', 'nova', 'covenant', 'blink', 'wall'], jabal: ['triple', 'boulder', 'slam', 'seals', 'leap', 'quake', 'elixir'], riyah: ['blink', 'lunge', 'spiral', 'worms', 'volley', 'violet', 'lunge'], zaman: ['rift', 'cage', 'domain', 'abyss', 'seals', 'comet', 'truth', 'lunge'] };
+export const SEVEN = ['salaf', 'zalam', 'lahab', 'jalid', 'jabal', 'riyah', 'zaman'];
+export const isLegend = k => k === 'kirin' || k === 'fenix' || k === 'draco' || k === 'malik' || k === 'emperor' || SEVEN.includes(k);
 export const makeLegend = X => {
-  const { fx, sfx, hazard, hurt, floor, bam } = X, q = [], fall = [], later = (t, fn) => q.push({ t, fn }), H = makeHeaven(X), L = { ...H.L, breath: 2.4, gallop: .85, storm: 1.5, triple: .55, comet: .8, spiral: .8, wall: .6, azure: 1.3 }, D = V(), o = V(), v = V(), col = m => LEGEND[m.m.model] || LEGEND.malik;
+  const { fx, sfx, hazard, hurt, floor, bam } = X, q = [], fall = [], later = (t, fn) => q.push({ t, fn }), H = makeHeaven(X), A7 = makeArts7(X, m => LEGEND[m.m.model] || { c: m.d.c, c2: '#ffffff' }), L = { ...H.L, ...A7.L, breath: 2.4, gallop: .85, storm: 1.5, triple: .55, comet: .8, spiral: .8, wall: .6, azure: 1.3 }, D = V(), o = V(), v = V(), col = m => LEGEND[m.m.model] || { c: m.d.c, c2: '#ffffff' };
   const breath = (m, dt, own) => { const C = col(m), B = m.m.A.by, s = m.sc, R1 = 12 + s * 2.6; (B.jaw || B.head).getWorldPosition(o); o.addScaledVector(m.dir, .35 * s); if (own) { const f = own; D.copy(f.p); D.y += .9; D.sub(o).normalize(); m.brd = m.brd || V().copy(m.dir).setY(-.15).normalize(); const an = m.brd.angleTo(D), k = Math.min(1, 1.15 * dt / (an + 1e-4)); m.brd.lerp(D, k).normalize(); m.dir.set(m.brd.x, 0, m.brd.z).normalize(); } else if (!m.brd) m.brd = V().copy(m.dir).setY(-.16).normalize(); const T1 = m.t < .12 ? 0 : 1; if (!T1) return;
     m.bn2 = (m.bn2 || 0) + dt * 110; while (m.bn2 > 1) { m.bn2--; v.copy(m.brd).multiplyScalar(rnd(.8, 1.15) * R1 * 1.55); v.x += rnd(-1, 1) * R1 * .15; v.y += rnd(-.8, 1) * R1 * .12; v.z += rnd(-1, 1) * R1 * .15; fx.put(o, v, rnd(.5, .75), .16 * s, rnd(.62, .95) * s, 0, R() < .5 ? C.c : '#ff5a10', C.c2, 1, -1.5, .9, 0, 2, R() * 6, 0, 1.25); if (R() < .25) fx.put(o, v, rnd(.6, 1), .035 * s, .01 * s, fx.TI.glow, C.c2, C.c, 1, 3, .5, 0, 0, 0, 0, 1.8); }
     fx.put(o, v.set(0, 0, 0), .07, .8 * s, .7 * s, fx.TI.glow, C.c, C.c, 1, 0, 0, 0, 0, 0, 0, .9); if (R() < dt * 10) { v.copy(o).addScaledVector(m.brd, rnd(.4, .95) * R1); const y = floor(v.x, v.z); if (v.y < y + 3) { v.y = y + .3; fx.flame(v, rnd(1, 2.2), C.c, C.c2, .8, 2.2); fx.dust(v, '#5a3a2a', 1); } }
     if (own) { m.bh = (m.bh || 0) - dt; const f = own; v.copy(f.p); v.y += .9; v.sub(o); const t = v.dot(m.brd); if (m.bh <= 0 && t > 0 && t < R1 && v.addScaledVector(m.brd, -t).length() < 1.2 + t * .11) { m.bh = .30; hurt(m, .42, m.brd.x, m.brd.z); } } };
   return { L,
-    start(m, k, f, ux, uz, d) { if (H.mine(k)) return H.start(m, k, f); const C = col(m), s = m.sc, x0 = m.p.x, z0 = m.p.z;
+    start(m, k, f, ux, uz, d) { if (H.mine(k)) return H.start(m, k, f); if (A7.mine(k)) return A7.start(m, k, f); const C = col(m), s = m.sc, x0 = m.p.x, z0 = m.p.z;
       if (k === 'breath') { m.brd = null; m.bh = 0; sfx.roar(4); sfx.fire && sfx.fire(1.4); bam(.4); }
       if (k === 'gallop') { m.v.x = m.dir.x * 27; m.v.z = m.dir.z * 27; sfx.dash(); sfx.roar(2); bam(.3); }
       if (k === 'triple') for (let i = 0; i < 3; i++) later(i * .52, () => { if (m.st === 'die') return; hazard(m, m.p.x, m.p.z, 25, 1.15, 1); o.copy(m.p); o.y += .3; fx.shock(o, C.c, 9, .45); fx.crater(o.x, o.z, 5); fx.debris(o, 18, 1.5); fx.dust(o, '#e9c3a0', 14); bam(.7); sfx.crash(1); });
@@ -42,11 +53,11 @@ export const makeLegend = X => {
       if (k === 'wall') { sfx.swing(1.5); sfx.fire && sfx.fire(1); const a0 = Math.atan2(ux, uz); for (let j = -1; j < 2; j++) for (let i = 0; i < 8; i++) { const an = a0 + j * .40, r = m.r + 1.4 + i * 2.5; hazard(m, x0 + Math.sin(an) * r, z0 + Math.cos(an) * r, 1.9, .34 + i * .075); } }
       if (k === 'azure') { sfx.rise(); sfx.roar(3); hazard(m, x0, z0, 11, 1.0); later(1.0, () => { o.copy(m.p); o.y += 1; fx.shock(o, C.c, 22, .8); fx.shock(o, C.c2, 12, .5); fx.pillar(m.p, 5, 34, C.c, 1.1); bam(1); sfx.boom(1.1); hazard(m, x0, z0, 26, 1.2, 1); for (let i = 0; i < 50; i++) { const an = R() * 6.283; v.set(Math.cos(an) * rnd(6, 20), rnd(3, 14), Math.sin(an) * rnd(6, 20)); fx.put(o, v, rnd(.5, 1), rnd(1, 2.4), rnd(.3, .8), 0, C.c, C.c2, 1, 4, 1.4, 0, 2, R() * 6, 0, 1.2); } }); }
     },
-    step(m, dt, f, d, ux, uz) { if (H.mine(m.atk)) return H.step(m, dt, f, d, ux, uz); if (m.atk === 'breath') breath(m, dt, f); if (m.atk === 'gallop') { m.v.x = m.dir.x * 27; m.v.z = m.dir.z * 27; for (let i = 0; i < 2; i++) { o.set(m.p.x + rnd(-1, 1) * m.r, m.p.y + .3, m.p.z + rnd(-1, 1) * m.r); fx.flame(o, rnd(1.2, 2.6), '#ff5a1c', '#ffc45a', .7, 2.4); } if (R() < .5) { fx.dust(o, '#e9c3a0', 3); fx.debris(o, 2, 1.1); } if (!m.hit && d < m.r + .7 && Math.abs(f.p.y - m.p.y) < 4) { m.hit = 1; hurt(m, .80, ux, uz); bam(.5); } } },
+    step(m, dt, f, d, ux, uz) { if (H.mine(m.atk)) return H.step(m, dt, f, d, ux, uz); if (A7.mine(m.atk)) return A7.step(m, dt, f, d, ux, uz); if (m.atk === 'breath') breath(m, dt, f); if (m.atk === 'gallop') { m.v.x = m.dir.x * 27; m.v.z = m.dir.z * 27; for (let i = 0; i < 2; i++) { o.set(m.p.x + rnd(-1, 1) * m.r, m.p.y + .3, m.p.z + rnd(-1, 1) * m.r); fx.flame(o, rnd(1.2, 2.6), '#ff5a1c', '#ffc45a', .7, 2.4); } if (R() < .5) { fx.dust(o, '#e9c3a0', 3); fx.debris(o, 2, 1.1); } if (!m.hit && d < m.r + .7 && Math.abs(f.p.y - m.p.y) < 4) { m.hit = 1; hurt(m, .80, ux, uz); bam(.5); } } },
     // the kirin runs its prey down three times before it rests
     again(m) { if (m.atk !== 'gallop') return false; m.gn = (m.gn || 0) + 1; if (m.gn >= (m.st2 ? 4 : 3)) { m.gn = 0; return false; } return true; },
     show(m, dt) { if (m.rm && m.atk === 'breath') breath(m, dt, null); },
-    heaven: H, tick(dt) { H.tick(dt); for (let i = q.length; i--;) if ((q[i].t -= dt) <= 0) { const e = q[i]; q.splice(i, 1); e.fn(); }
+    heaven: H, arts: A7, tick(dt) { H.tick(dt); A7.tick(dt); for (let i = q.length; i--;) if ((q[i].t -= dt) <= 0) { const e = q[i]; q.splice(i, 1); e.fn(); }
       for (let i = fall.length; i--;) { const e = fall[i]; e.t += dt; const u = Math.min(1, e.t / e.d), w2 = u * u; o.set(e.x + 13 * (1 - w2), e.y + 34 * (1 - w2), e.z - 9 * (1 - w2)); if (u > .15) { for (let j = 0; j < 3; j++) { v.set(rnd(3, 7), rnd(6, 13), rnd(-5, -2)); fx.put(o, v, rnd(.25, .5), rnd(1.6, 2.4), .5, 0, e.c.c, e.c.c2, 1, 0, 1, 0, 2, R() * 6, 0, 1.2); } fx.put(o, v.set(0, 0, 0), .06, 3.4, 3, fx.TI.glow, e.c.c, e.c.c2, 1, 0, 0, 0, 0, 0, 0, 1.1); } if (u >= 1) fall.splice(i, 1); } },
-    clear() { H.clear(); q.length = fall.length = 0; } };
+    clear() { H.clear(); A7.clear(); q.length = fall.length = 0; } };
 };

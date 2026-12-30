@@ -2,7 +2,7 @@
 // c is the colour of a fighter's power, c2 the light inside it; ult is the name of his final move
 export const CH = {
   shihab: { n: 'شهاب', tag: 'حامل النواة المكسورة', sp: 'beam', spn: 'شعاع النيزك', ult: 'انهيار المجرّة', w: 1,
-    forms: [{ n: 'شهاب', c: '#4fead6', c2: '#ffe9b8', m: 1 }, { n: 'الشرارة', c: '#ff3040', c2: '#ffb45c', m: 1.25, hair: '#16141c' }, { n: 'العاصفة', c: '#7a58ff', c2: '#c8ecff', m: 1.5, hair: '#15142a' }, { n: 'المجرّة', c: '#2fe2d0', c2: '#ffd98a', m: 1.8, hair: '#0e1024' }, { n: 'وارث الشهب', c: '#ffc44a', c2: '#fff6dc', m: 2.2, hair: '#141018' }] },
+    forms: [{ n: 'شهاب', c: '#4fead6', c2: '#ffe9b8', m: 1 }, { n: 'الشرارة', c: '#ff8a14', c2: '#fff0a8', m: 1.25, hair: '#2a120a' }, { n: 'العاصفة', c: '#1e8cff', c2: '#e6faff', m: 1.5, hair: '#dcecff' }, { n: 'المجرّة', c: '#b03aff', c2: '#ffb8f6', m: 1.8, hair: '#1a0a34' }, { n: 'وارث الشهب', c: '#ff2a48', c2: '#ffe4d4', m: 2.2, hair: '#f6eef2' }] },
   saqr: { n: 'صقر', tag: 'وريث البرج الأحمر', sp: 'beam', spn: 'صرخة البرج', ult: 'سماءٌ من جمر', w: 1,
     forms: [{ n: 'صقر', c: '#ff5a3c', c2: '#ffd08a', m: 1.08 }, { n: 'جناح الجمر', c: '#ff6a14', c2: '#ffe07a', m: 1.45, hair: '#4a1410' }] },
   nowara: { n: 'نوّارة', tag: 'صيّادة النيازك', sp: 'rain', spn: 'مطر الحلقات', ult: 'ألف وردة وطوق', w: .84,
