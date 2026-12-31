@@ -28,6 +28,12 @@ export const CH = {
   // the people of Zohan's tale: hid keeps them out of the lists of heroes
   zohan: { hid: 1, n: 'زوهان', tag: 'العائد من الرماد', base: 'kusuf', sp: 'beam', spn: 'أنفاس الهاوية', ult: 'عين اللهب الأسود', w: 1,
     forms: [{ n: 'زوهان', c: '#8a3cff', c2: '#e6c8ff', m: 1 }, { n: 'الختم المكسور', c: '#7a1cff', c2: '#ff8a9a', m: 1.35, hair: '#2a1040' }, { n: 'ظلّ السلف', c: '#a45cff', c2: '#ffffff', m: 1.7, hair: '#c9c4f0' }] },
+  jamr: { hid: 1, n: 'قائد إمبراطوريّة الجمر', tag: 'سيف الغزاة', base: 'saqr', sp: 'beam', spn: 'لسان الجمر', ult: 'محرقة الحصون', w: 1.08,
+    forms: [{ n: 'قائد الجمر', c: '#ff7a1c', c2: '#ffe0b0', m: 1.15 }, { n: 'الجمر المكشوف', c: '#ff5a10', c2: '#ffffff', m: 1.5, hair: '#ff8a30' }] },
+  nasl: { hid: 1, n: 'قائد النصل الفضّيّ', tag: 'يد كاسبر الضاربة', base: 'saqr', sp: 'beam', spn: 'نصلٌ من ضوء', ult: 'مطر النصال', w: 1.02,
+    forms: [{ n: 'قائد النصل الفضّيّ', c: '#7ab8ff', c2: '#ffffff', m: 1.2 }, { n: 'الفضّة العارية', c: '#b8dcff', c2: '#ffffff', m: 1.55, hair: '#ffffff' }] },
+  torin: { hid: 1, n: 'كبير شيوخ تورين', tag: 'هيبةٌ لم تُختبر', base: 'saqr', sp: 'beam', spn: 'غضبة الجبل', ult: 'حكم الشيوخ', w: 1.06,
+    forms: [{ n: 'كبير شيوخ تورين', c: '#c8e04a', c2: '#ffffe0', m: 1.2 }, { n: 'غضب العشيرة', c: '#e8d040', c2: '#ffffff', m: 1.5 }] },
   drake: { hid: 1, n: 'دريك الأكبر', tag: 'سيّد عائلة دريك', base: 'saqr', sp: 'beam', spn: 'حربة الأشواك', ult: 'تاج الأشواك', w: 1.08,
     forms: [{ n: 'دريك الأكبر', c: '#e02038', c2: '#ffd0c8', m: 1.1 }, { n: 'لعنة الشوك', c: '#ff1a3c', c2: '#ffffff', m: 1.5, hair: '#5a0a14' }] },
   zsalaf: { hid: 1, n: 'الإمبراطور الشيطانيّ', tag: 'سيّد الأرض المقدّسة', base: 'kusuf', sp: 'beam', spn: 'التحويل السحيق', ult: 'صعود الرعد الأرجوانيّ', w: 1.05,

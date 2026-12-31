@@ -1,24 +1,27 @@
 // The tale of Zohan: the Demonic Emperor betrayed on his own ground, and the dead lad he woke in. Six chapters after the player's own story, played as another man in the same land.
 // The words are read by saga.js; the filmed scenes by acts.js. Its people and places appear only while the tale is being played.
+import { ZCH2, ZNUM2, ZPL2, ZNPC2, ZWHO2, ZSTAGE2, ZT2, ZPLAYS2 } from './zohan2.js';
 export const SEVEN9 = ['salaf', 'zalam', 'lahab', 'jalid', 'jabal', 'riyah', 'zaman'];
-export const ZCH = ['عرش الأرض المقدّسة الثالثة', 'حلف الأباطرة', 'طعنة سيف ملك الشظايا', 'سقوط الروح في غابة العالم الأوّل', 'ظلٌّ في عائلة فيو', 'شرارة حرب العائلات ونهايتها'];
-export const ZNUM = ['الأوّل', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+export const ZCH = ['عرش الأرض المقدّسة الثالثة', 'حلف الأباطرة', 'طعنة سيف ملك الشظايا', 'سقوط الروح في غابة العالم الأوّل', 'ظلٌّ في عائلة فيو', 'شرارة حرب العائلات ونهايتها', ...ZCH2];
+export const ZNUM = ['الأوّل', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', ...ZNUM2];
+// quest -> its chapter
+export const ZOF = [0, 1, 2, 3, 4, 4, 5, 5, 6, 6, 7, 8, 9];
 // where it happens in the land: added when the world is already built, so nothing of the old world moves
 export const ZPL = {
-  zpath: { n: 'مفرق الحصاد', x: -42, z: 70, r: 8, zo: 1 }, zwood: { n: 'الغابة الموحشة', x: 98, z: -140, r: 10, zo: 1 }, vio: { n: 'دار فيو', x: -72, z: 184.5, r: 7, lk: 3.7, zo: 1 }, zbridge: { n: 'جسر البحيرة', x: -7, z: 160, r: 13, zo: 1 }, zmead: { n: 'مرج الحصاد', x: -170, z: 20, r: 18, zo: 1 }, zcamp: { n: 'معسكر دريك', x: 60, z: -190, r: 16, zo: 1 },
+  zpath: { n: 'مفرق الحصاد', x: -42, z: 70, r: 8, zo: 1 }, zwood: { n: 'الغابة الموحشة', x: 98, z: -140, r: 10, zo: 1 }, vio: { n: 'دار فيو', x: -72, z: 184.5, r: 7, lk: 3.7, zo: 1 }, zbridge: { n: 'جسر البحيرة', x: -7, z: 160, r: 13, zo: 1 }, zmead: { n: 'مرج الحصاد', x: -170, z: 20, r: 18, zo: 1 }, zcamp: { n: 'معسكر دريك', x: 60, z: -190, r: 16, zo: 1 }, ...ZPL2,
 };
-export const ZNPC = {
-  sila: { zo: 1, n: 'سيلا فيو', md: 'sila', at: 'vio', o: [0, -1.2], s: 1, say: 'كلّ ورقةٍ في هذه الدار تحمل دَينًا. وأنا أحمل الورق كلّه.' },
-  layan: { zo: 1, n: 'ليان فيو', md: 'layan', at: 'vio', o: [6.8, -1.2], s: .74, say: 'أشعلتُ فانوسك كلّ ليلة. قلتُ: من يعرف الطريق يعود.' },
-  harun: { zo: 1, n: 'هارون الوكيل', md: 'vm2', at: 'vio', o: [-3.2, .8], s: 1, say: 'خدمتُ والدها ثلاثين سنة. الدور القديمة تُثقل من يحملها.' },
+export const ZNPC = { ...ZNPC2,
+  sila: { zo: 1, n: 'ليرا فيو', md: 'sila', at: 'vio', o: [0, -1.2], s: 1, say: 'كلّ ورقةٍ في هذه الدار تحمل دَينًا. وأنا أحمل الورق كلّه.' },
+  layan: { zo: 1, n: 'كين فيو', md: 'kin', at: 'vio', o: [6.8, -1.2], s: .95, say: 'أشعلتُ فانوسك كلّ ليلة. قلتُ: من يعرف الطريق يعود.' },
+  harun: { zo: 1, zb: 'z10', n: 'هارون الوكيل', md: 'vm2', at: 'vio', o: [-3.2, .8], s: 1, say: 'خدمتُ والدها ثلاثين سنة. الدور القديمة تُثقل من يحملها.' },
 };
-export const ZWHO = {
+export const ZWHO = { ...ZWHO2,
   zohan: ['زوهان', 'العائد من الرماد', '#b07bff'], shi9: ['شهاب', 'تلميذ الإمبراطور', '#4fead6'], zsalaf: ['الإمبراطور الشيطانيّ', 'سيّد الأرض المقدّسة الثالثة', '#a45cff'], zzalam: ['إمبراطور البرق الأسود', 'صاحب فكرة الحلف', '#ff3a50'], zlahab: ['إمبراطور اللهب', 'حارس النار الأولى', '#ff9a3c'],
   e_jalid: ['إمبراطورة الجليد', 'القلب الذي لا يذوب', '#9fe0ff'], e_jabal: ['إمبراطور الجبال', 'الذي لا يتراجع', '#8fdc8a'], e_riyah: ['إمبراطور الرياح', 'يسمع كلّ همس', '#8affd8'], e_zaman: ['إمبراطور الزمن', 'رأى النهاية قبل البداية', '#ffd98a'],
-  sila: ['سيلا فيو', 'رئيسة عائلة فيو', '#7df0c0'], layan: ['ليان فيو', 'أصغر العائلة', '#ffd890'], harun: ['هارون', 'وكيل الدار', '#b8c4cc'], drake: ['دريك الأكبر', 'سيّد عائلة دريك', '#ff5a6a'], zcap: ['قائد المرتزقة', 'سيفٌ لمن يدفع', '#c8b8a0'],
+  sila: ['ليرا فيو', 'وريثة عائلة فيو', '#7df0c0'], layan: ['كين فيو', 'الأخ الأصغر', '#ffd890'], harun: ['هارون', 'وكيل الدار', '#b8c4cc'], drake: ['دريك الأكبر', 'سيّد عائلة دريك', '#ff5a6a'], zcap: ['قائد المرتزقة', 'سيفٌ لمن يدفع', '#c8b8a0'],
 };
 // quest:step -> the scene it is filmed in
-export const ZSTAGE = { 'z5:0': 'zo_vio', 'z6:2': 'zo_spy' };
+export const ZSTAGE = { 'z5:0': 'zo_vio', 'z6:2': 'zo_spy', ...ZSTAGE2 };
 export const ZT = `
 Q z1 | عرش الأرض المقدّسة الثالثة | 1 | sila
 > كان الإمبراطور الشيطانيّ المقياس الذي تُقاس به القوّة. ولم يفتح بابه لأحدٍ إلّا لتلميذٍ واحد: شهاب.
@@ -77,7 +80,7 @@ me: هذا التوقيع مزوّر. الحبر أحدث من موت صاحبه
 me: ثلاث سفنٍ غرقت في شهرٍ واحد. وكلّها أبحرت بعد رسالةٍ خرجت من هذه الدار.
 --
 me: إذن فاللصّ لا يطرق الباب. اللصّ معه مفتاح.
-t sila | أخبر سيلا بما وجدت
+t sila | أخبر ليرا بما وجدت
 me: دَينكم كذبة. والذي كتبها يعرف خطّ أبيكِ جيّدًا.
 sila: ...كنتُ أظنّ أنّني أنا التي أخطأت. راجعتُ الأرقام كلّ ليلة.
 ? الأرقام لا تكذب، الناس تكذب / نامي الليلة. سأسهر أنا
@@ -85,15 +88,15 @@ sila: ...كنتُ أظنّ أنّني أنا التي أخطأت. راجعتُ �
 2 sila: كنتَ تخاف من الظلام يا زوهان. ما الذي تغيّر؟
 me: متُّ. ثمّ مللتُ الموت.
 h rust zbridge جابي_دريك mod=plate with=shade n=3 | جُباة دريك يغلقون الجسر على الدار. أبعِدهم
-t layan | طمئن ليان
+t layan | طمئن كين
 layan: رأيتُك من النافذة! يدك كانت تحترق نارًا سوداء!
-me: وهل خفتِ؟
+me: وهل خفتَ؟
 layan: قليلًا. ثمّ رأيتُ أنّها تحرقهم هم، لا نحن.
-me: ...لاحظتِ في لحظةٍ ما لم يلاحظه إمبراطورٌ في ألف عام.
+me: ...لاحظتَ في لحظةٍ ما لم يلاحظه إمبراطورٌ في ألف عام.
 Q z6 | الجاسوس الذي لم يسأل | 7 | sila
 > في الدار جاسوسٌ يبيعها غرفةً غرفة. وزوهان يعرف كيف يُصطاد من يظنّ نفسه الصيّاد.
 < كان الجاسوس هارون، وكيل الدار. لم يقتله زوهان، بل جعله يكتب لدريك ما يريد زوهان أن يقرأه دريك. ثمّ سرق رسائل الحلف من معسكرهم.
-t layan | ليان رأت شيئًا في الليل
+t layan | كين رأى شيئًا في الليل
 layan: كلّ ليلةٍ يرفع أحدهم فانوسًا فوق السطح ثلاث مرّات. ظننتُ أنّه يناديك.
 me: ومن كان يحمل مفتاح السطح؟
 layan: أنت... والعمّ هارون.
@@ -103,7 +106,7 @@ harun: من... من هناك؟!
 w zmead shade*3,rust*2+shade*2 | رجال دريك جاؤوا لإسكات الجاسوس. احمِه، فأنت تحتاجه حيًّا
 g 4 zcamp رسالةٌ من رسائل الحلف | خذ رسائل الحلف من معسكر دريك
 h rust zcamp حارس_الرسائل mod=swift with=hound n=4 | قائد الحرس رآك. لا تدعه يُنذر أحدًا
-t sila | أعطِ سيلا أوراق الضغط
+t sila | أعطِ ليرا أوراق الضغط
 sila: هذه رسائل بين دريك وأربع عائلات! كلّ واحدةٍ منها وعدها بميناء البحيرة وحدها!
 me: وعد أربعةً بالشيء نفسه. فلنُخبر الأربعة.
 sila: سيتقاتلون قبل أن يصلوا إلينا.
@@ -138,10 +141,10 @@ me: خسارةٌ واحدة. كانت تكفي.
 drake: لن... تنتهي الحرب هكذا...
 me: انتهت قبل أن تخرج من بيتك يا دريك. أنت فقط آخر من عرف.
 F zo_end | الطريق إلى الأختام
-`;
+` + ZT2;
 // who: key: [model, x, z, facing in degrees, clip, options]. A shot: camera | words | gestures | seconds. (acts.js)
 const SIX = { zzalam: ['zzalam', -5.4, 7.5, 145, 'rest', { off: 1 }], zlahab: ['zlahab', 5.4, 7.5, 215, 'rest', { off: 1 }], e_jalid: ['e_jalid', -8.6, 4.0, 118, 'rest', { off: 1 }], e_jabal: ['e_jabal', 8.6, 4.0, 242, 'rest', { off: 1, s: 1.12 }], e_riyah: ['e_riyah', -7.8, -1.5, 80, 'rest', { off: 1 }], e_zaman: ['e_zaman', 7.8, -1.5, 280, 'rest', { off: 1 }] };
-export const ZPLAYS = {
+export const ZPLAYS = { ...ZPLAYS2,
   zo_throne: { holy: 's_salaf', throne: 1, o: [0, -6], hr: 1, mu: 'void', who: { zsalaf: ['zsalaf', 0, -2.0, 0, 'ul_still', { s: 1.12 }], shihab: ['shihab', 0, 1.9, 180, 'kneel', { crack: .5 }] }, sh: [
     'wd 24 9 28 | zohan: في قمّة الأرض المقدّسة الثالثة كان يتربّع رجلٌ واحد. إذا ذُكر اسمه تراجعت الجيوش. | |',
     'wd 11 2.2 10 | zohan: لم يكن حاكمًا فحسب. كان المقياس الذي تُقاس به القوّة. | sfx rise |',
@@ -188,7 +191,7 @@ export const ZPLAYS = {
     'cu me L | me: سبعة أختام، كلّها مغلقة. ولا تخرج منّي إلّا جمرة. | me clip rest; me strong 1; me ring #8a2cff 3 |',
     'xc me R | me: تكفي جمرة. | me ex joy |',
     'fu me L 4 | me: بالجمرة تبدأ الحرائق. | me card; me black 5; me aura .6; void 0 7 -5 6 3; sfx roar 3 .6; bam .5 |'] },
-  zo_vio: { at: 'vio', o: [11, -7.5], hr: 9, mu: 'heart', who: { me: ['zohan', 0, 3.4, 180, 'rest'], sila: ['n_sila', -.7, 0, 0, 'rest'], layan: ['n_layan', .9, .2, 10, 'rest', { s: .74 }], harun: ['n_vm2', -2.6, -.6, 25, 'rest2'], drake: ['drake', 5.6, 4.2, 235, 'rest', { off: 1, s: 1.05 }] }, sh: [
+  zo_vio: { at: 'vio', o: [11, -7.5], hr: 9, mu: 'heart', who: { me: ['zohan', 0, 3.4, 180, 'rest'], sila: ['n_sila', -.7, 0, 0, 'rest'], layan: ['n_kin', .9, .2, 10, 'rest', { s: .95 }], harun: ['n_vm2', -2.6, -.6, 25, 'rest2'], drake: ['drake', 5.6, 4.2, 235, 'rest', { off: 1, s: 1.05 }] }, sh: [
     'tw me sila R | sila: زوهان؟! قالوا إنّك متَّ في الغابة! | sila card; sila ex wow |',
     'cu layan L | layan: قلتُ لكم إنّه سيعود! أشعلتُ فانوسه كلّ ليلة! | layan card; layan clip cheer; layan ex joy |',
     'cu harun R | harun: وعاد... سالمًا. الحمد لله. | harun card |',
@@ -216,12 +219,12 @@ export const ZPLAYS = {
     'cu drake R | drake: أنت... لستَ زوهان. | |',
     'xc me L | me: زوهان قتلتموه في الغابة من أجل ختمٍ من فضّة. وأنا جئتُ أسدّد عنه. | me ring #8a2cff 6; me black 4 |',
     'wd 12 2.4 90 | | drake aura .8; me aura .8; drake ring #ff2040 9; me ring #8a2cff 9; flash .4; bam .8; sfx roar 3 | 1.8'] },
-  zo_end: { at: 'zmead', o: [0, 0], hr: 6.6, mu: 'heart', who: { me: ['zohan', 0, 2.4, 180, 'rest'], sila: ['n_sila', -.6, 0, 0, 'rest'], layan: ['n_layan', .9, .3, 0, 'rest', { s: .74 }], drake: ['drake', 5.4, -2.0, 250, 'kneel', { dark: .7, s: 1.05 }] }, sh: [
+  zo_end: { at: 'zmead', o: [0, 0], hr: 6.6, mu: 'heart', who: { me: ['zohan', 0, 2.4, 180, 'rest'], sila: ['n_sila', -.6, 0, 0, 'rest'], layan: ['n_kin', .9, .3, 0, 'rest', { s: .95 }], drake: ['drake', 5.4, -2.0, 250, 'kneel', { dark: .7, s: 1.05 }] }, sh: [
     'wd 13 4 30 | zohan: انكسرت شوكة عائلة دريك، وانتهت حرب العائلات عند هذا الحدّ. | |',
     'cu sila R | sila: انتهت... انتهت حقًّا. لا أعرف كيف أشكرك. | sila ex joy |',
     'cu me L | me: لا تشكريني. ابقَي قويّة. سأحتاج إلى دارٍ لا تسقط. | |',
     'cu layan R 1.3 | layan: هل سترحل؟ | layan ex sad |',
-    'ov layan me R | me: ليس اليوم. اتركي الفانوس مضاءً. | me ex joy |',
+    'ov layan me R | me: ليس اليوم. اترك الفانوس مضاءً. | me ex joy |',
     'wd 10 3 210 | | fade 1 1.2 | 1.4',
     'bk me R 3 | zohan: وحين نام الجميع، نظرتُ إلى السماء التي سقطتُ منها. | fade 0 1.2; hr 23.4; sila hide; layan hide; drake hide; me at 0 0 200; mu void |',
     'up me L | me: هذا الضوء... أعرفه. صرتَ تُضيء سماءً كاملةً يا شهاب. | stars 14; soul 40 -60 3 |',

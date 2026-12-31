@@ -34,7 +34,7 @@ export const sfx = {
 const cast0 = [], RANK = { a: 1, p: 2, c: 2, h: 3, s: 4, t: 4, u: 6, w: 5, k: 7, l: 7 }, mouth = new WeakMap();
 const vload = id => { const n = 'v_' + id; if (!VX[id] || !A) return; off[n] = off[n] || 0; load(n); };
 const cutV = (q, t, d = .05) => { q.g.gain.cancelScheduledValues(t); q.g.gain.setTargetAtTime(0, t, d); try { q.s.stop(t + d * 5); } catch (e) { } };
-const VA = { zohan: ['mirror', .93], drake: ['dab3', .92], zsalaf: ['kusuf', .84], zzalam: ['rasool', .88], zlahab: ['sakhr', .92] };
+const VA = { zohan: ['mirror', .93], drake: ['dab3', .92], jamr: ['sakhr', .98], nasl: ['mirror', .88], torin: ['sakhr', .82], zsalaf: ['kusuf', .84], zzalam: ['rasool', .88], zlahab: ['sakhr', .92] };
 export const voice = {
   on(v) { talkOn = v ? 1 : 0; levels(); },
   // the five heroes seen last stay in memory

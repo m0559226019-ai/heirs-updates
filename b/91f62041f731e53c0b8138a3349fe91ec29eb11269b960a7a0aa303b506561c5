@@ -89,7 +89,7 @@ const GUARD = {
   lullaby1: { m: 'shade', at: 'light', nm: 'مقلق المنارة', mod: 'swift', n: 1, h: 'ظلٌّ يدور حول المنارة ولا يدع أحدًا ينام. اهزمه' } };
 // the tale of Zohan stands beside the others and is offered by nobody: one part calls the next
 export const ZQ = []; Object.assign(NPC, ZNPC); read(ZT, { ...none, quest: q => ZQ.push(q) });
-ZQ.forEach((q, i) => { fix(q); q.zo = i + 1; q.need = 0; q.nx = null; if (i) ZQ[i - 1].nx = q.id; q.s.forEach((s, j) => { const p = ZSTAGE[q.id + ':' + j]; if (p) { s.play = p; s.d = []; } if (s.k === 'film') s.d = []; if (s.def) s.nm = 'حجر المرج'; }); SIDE.push(q); });
+ZQ.forEach((q, i) => { fix(q); q.zo = i + 1; if (i > 7) q.sh = 2; q.need = 0; q.nx = null; if (i) ZQ[i - 1].nx = q.id; q.s.forEach((s, j) => { const p = ZSTAGE[q.id + ':' + j]; if (p) { s.play = p; s.d = []; } if (s.k === 'film') s.d = []; if (s.def) s.nm = 'حجر المرج'; }); SIDE.push(q); });
 for (const q of [...MAIN, ...SIDE]) q.s.forEach((s, i) => { if (s.k !== 'seq') return; const g = GUARD[q.id]; if (!g) throw new Error('no guardian: ' + q.id); q.s[i] = { k: 'hunt', ...g, ...(g.at === 'heart' ? { star: 1 } : {}) }; });
 { const n = {}; for (const q of MAIN) n[q.lv] = (n[q.lv] || 0) + 1; for (const q of MAIN) q.sh = .68 / n[q.lv]; for (const q of SIDE) q.sh = q.zo ? 1.5 : .16; } // how much of a level each quest is worth
 const place7 = s => { if (s.pc) return s; s.pc = 1; for (const id in s.act || {}) { const q = id === 'm' ? MAIN[s.q] : SIDE.find(q => q.id === id), m = q && PACE[id === 'm' ? key(q) : id], a = s.act[id]; if (m && a) { const n = Math.min(q.s.length - 1, m[a.s] ?? 0); if (n !== a.s) { a.s = n; a.c = 0; a.g = []; } } } return s; };
