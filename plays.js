@@ -74,3 +74,4 @@ export const PLAYS = {
 };
 // the same short film with fewer people, for the page on a phone's browser
 { const p = PLAYS.news9, out = ['sk', 'ra', 'ku', 'so', 'ab', 'gh']; PLAYS.news9w = { ...p, who: Object.fromEntries(Object.entries(p.who).filter(([k]) => !out.includes(k))), sh: p.sh.filter(l => !out.includes(l.split(' ')[1])).map(l => l.replace(/; (sk|ra|ku|so|ab|gh) aura \.4/g, '')) }; }
+import { ZPLAYS } from './zohan.js'; Object.assign(PLAYS, ZPLAYS);

@@ -25,7 +25,19 @@ export const CH = {
     forms: [{ n: 'العَبور', c: '#ffc24a', c2: '#d8f4ff', m: 1.06 }, { n: 'الراكضة على الضوء', c: '#6fd0ff', c2: '#fff6d0', m: 1.48, hair: '#ffd870' }] },
   ghumaisa: { n: 'الغُميصاء', tag: 'قاضية السماء', base: 'ramad', sp: 'ball', spn: 'دمعة النهر', ult: 'حكم السماء', w: .92,
     forms: [{ n: 'الغُميصاء', c: '#cfc4ff', c2: '#ffffff', m: 1.14 }, { n: 'الميزان', c: '#ffe9a8', c2: '#ffffff', m: 1.6, hair: '#ffffff' }] },
+  // the people of Zohan's tale: hid keeps them out of the lists of heroes
+  zohan: { hid: 1, n: 'زوهان', tag: 'العائد من الرماد', base: 'kusuf', sp: 'beam', spn: 'أنفاس الهاوية', ult: 'عين اللهب الأسود', w: 1,
+    forms: [{ n: 'زوهان', c: '#8a3cff', c2: '#e6c8ff', m: 1 }, { n: 'الختم المكسور', c: '#7a1cff', c2: '#ff8a9a', m: 1.35, hair: '#2a1040' }, { n: 'ظلّ السلف', c: '#a45cff', c2: '#ffffff', m: 1.7, hair: '#c9c4f0' }] },
+  drake: { hid: 1, n: 'دريك الأكبر', tag: 'سيّد عائلة دريك', base: 'saqr', sp: 'beam', spn: 'حربة الأشواك', ult: 'تاج الأشواك', w: 1.08,
+    forms: [{ n: 'دريك الأكبر', c: '#e02038', c2: '#ffd0c8', m: 1.1 }, { n: 'لعنة الشوك', c: '#ff1a3c', c2: '#ffffff', m: 1.5, hair: '#5a0a14' }] },
+  zsalaf: { hid: 1, n: 'الإمبراطور الشيطانيّ', tag: 'سيّد الأرض المقدّسة', base: 'kusuf', sp: 'beam', spn: 'التحويل السحيق', ult: 'صعود الرعد الأرجوانيّ', w: 1.05,
+    forms: [{ n: 'الإمبراطور الشيطانيّ', c: '#8a4cff', c2: '#e0c8ff', m: 1.3 }, { n: 'الهاوية', c: '#6a1cff', c2: '#ffffff', m: 1.7 }] },
+  zzalam: { hid: 1, n: 'إمبراطور البرق الأسود', tag: 'أوّل من خان العهد', base: 'kusuf', sp: 'beam', spn: 'رمح الصاعقة', ult: 'ليلٌ من صواعق', w: 1.04,
+    forms: [{ n: 'إمبراطور البرق الأسود', c: '#e01030', c2: '#ffffff', m: 1.1 }, { n: 'العاصفة السوداء', c: '#ff2040', c2: '#ffffff', m: 1.4 }] },
+  zlahab: { hid: 1, n: 'إمبراطور اللهب المقدّس', tag: 'حارس النار الأولى', base: 'saqr', sp: 'beam', spn: 'لسان الشمس', ult: 'محرقة الفجر', w: 1.06,
+    forms: [{ n: 'إمبراطور اللهب المقدّس', c: '#ff7a14', c2: '#ffe08a', m: 1.1 }, { n: 'قلب الشمس', c: '#ffb01c', c2: '#ffffff', m: 1.4 }] },
 };
+export const ROSTER = Object.keys(CH).filter(k => !CH[k].hid);
 
 const ring = (n, f) => Array.from({ length: n }, (_, i) => f(i, i / n * 6.283)).flat();
 export const AR = {

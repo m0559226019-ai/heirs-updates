@@ -1,4 +1,5 @@
 // What a fighter wears when the star wakes in him: halos, wings of light, circling pieces, living hair; and the mark each one leaves when he strikes.
+import { makePyre } from './heaven.js';
 import * as T from 'three';
 import { GX, share, clock, retire } from './gfx.js';
 import { FXT, TILE } from './vfx.js';
@@ -43,6 +44,9 @@ export const auraMesh = () => { const m = new T.Mesh(AG, new T.ShaderMaterial({ 
 
 /* the forms. hg: light in the hair [colour, strength], gal: night sky inside hair and lining [colour, strength], pw: running light over the body, eye: how much the eyes take the colour */
 export const DRESS = {
+  zohan: [0, { hg: ['#8a2cff', .6], eye: 1, pw: .15, crack: .5, list: [{ k: 'orb', t: 'shard', n: 9, r: 1.0, s: .10, h: [-.8, .8], spin: .8, w: .6 }] }, { hg: ['#c9b0ff', .7], eye: 1, pw: .18, crack: .8, list: [{ k: 'fan', n: 9, r: 1.0, s: .28, a0: -20, a1: 200, w: .22, fall: .5 }, { k: 'orb', t: 'shard', n: 14, r: 1.1, s: .10, h: [-.9, .9], spin: -.9, w: .6 }] }],
+  drake: [0, { hg: ['#ff1a3c', .7], eye: 1, pw: .15, crack: .6, list: [{ k: 'fan', n: 13, r: 1.0, s: .30, a0: -30, a1: 210, w: .12, fall: .2 }] }],
+  zsalaf: [0, { hg: ['#8a4cff', .7], eye: 1, pw: .17, crack: .6, list: [{ k: 'fan', n: 11, r: 1.1, s: .30, a0: -10, a1: 190, w: .2, fall: .5 }] }],
   shihab: [0,
     // a crest of flame on the shoulders
     { hg: ['#ff9a1c', .34], eye: .9, pw: .14, crack: .42, list: [{ k: 'wing', n: 3, L: 1.05, W: .15, fall: .42, hi: 1.38, lo: .74 }, { k: 'wing', n: 2, L: .75, W: .10, fall: .3, hi: -.55, lo: -1.05, back: .6 }, { k: 'orb', n: 7, r: .95, s: .055, h: [-.7, .7], spin: 1.6, w: .5 }] },
@@ -72,7 +76,14 @@ export const orbiters = list => { const m = new T.Mesh(shape(list), mat()); m.fr
 const w = V(), q = V(), z0 = V();
 const around = (p, r, y0, y1) => { const a = R() * 6.283; return q.set(p.x + Math.cos(a) * r, p.y + rnd(y0, y1), p.z + Math.sin(a) * r); };
 const EMB = (fx, p, c, c2, k) => { if (R() < .55 * k) fx.put(around(p, rnd(.2, .8), 0, 1.4), w.set(rnd(-.5, .5), rnd(1.2, 3.2), rnd(-.5, .5)), rnd(.5, 1.1), rnd(.03, .07), .01, fx.TI.glow, c, c2, 1, -1, .6, .12, 0, 0, 0, 1.6); if (R() < .22 * k) fx.flame(around(p, .55, -.1, .3), rnd(.22, .42), c, c2, rnd(.35, .6), 1.6, 1); };
+const HP = V(), HV = V(); export const EVER = {
+  zohan: (fx, f, dt) => { const B = f.m.by; if (!B || !B.haL || !B.head) return; const e = B.haL.matrixWorld.elements, h = B.head.matrixWorld, F = f.fire || (f.fire = [makePyre(.31, .10), makePyre(.77, .10)]); if (F[0].parent !== f.m.root) f.m.root.add(...F);
+    const busy = f.st && !['idle', 'fly'].includes(f.st), K = f.weak ? .45 : busy ? 1.35 : 1; HP.set(e[12] + e[4] * -.03, e[13] - .03, e[14] + e[6] * -.03); F.forEach((m, i) => { m.visible = true; f.m.root.worldToLocal(m.position.copy(HP)); m.position.x += i ? .02 : -.02; m.u.sz.value.set((i ? .080 : .110) * K, (i ? .27 : .37) * K); }); if (R() < dt * 16) fx.put(HP, HV.set(rnd(-.2, .2), rnd(.4, 1.1), rnd(-.2, .2)), rnd(.4, .8), .035, .008, fx.TI.glow, '#c79aff', '#7a1cff', 1, 0, 0, 0, 0, 0, 0, 1.4);
+    if (!f.weak && R() < dt * 14) { const s = R() < .5 ? 1 : -1; HP.set(.036 * s, .050, .108).applyMatrix4(h); HV.set(-h.elements[8] * .5 + rnd(-.1, .1), rnd(.08, .22), -h.elements[10] * .5 + rnd(-.1, .1)); fx.put(HP, HV, rnd(.25, .5), .020, .004, fx.TI.streak, '#ff2a34', '#ff9a8a', 1, 0, 0, 0, 0, 0, 0, 1.2); } } };
 export const AMBI = {
+  zohan: (fx, f, p, c, c2, k) => { if (R() < .55 * k) fx.flame(around(p, .5, -.1, 1.1), rnd(.24, .5), '#6a16ff', '#050009', rnd(.35, .6), 1.4, 2); if (R() < .06 * k) fx.zap(q.copy(p).setY(p.y + rnd(.4, 1.5)), .8, c, 1, .24); },
+  zsalaf: (fx, f, p, c, c2, k) => { if (R() < .7 * k) fx.flame(around(p, .55, -.1, 1.2), rnd(.28, .6), '#6a16ff', '#050009', rnd(.35, .65), 1.5, 2); },
+  drake: (fx, f, p, c, c2, k) => { if (R() < .3 * k) fx.flock(around(p, .9, .1, 1.8), 'shard', c, 1, .6, .13, 1.2, .5, c2); },
   shihab: (fx, f, p, c, c2, k) => { if (f.form === 1) EMB(fx, p, c, c2, k); else if (f.form === 2) { if (R() < .30 * k) fx.zap(q.copy(p).setY(p.y + rnd(.4, 1.6)), rnd(.7, 1.3), R() < .4 ? c2 : c, 1, .26); if (R() < .3 * k) fx.put(around(p, .9, 0, .3), w.set(0, rnd(3, 6), 0), .35, .08, .02, fx.TI.streak, c, c2, 1, 0, 0, .2); } else { if (R() < .5 * k) fx.put(around(p, rnd(.4, 1.2), 0, 2), w.set(0, rnd(.2, .8), 0), rnd(.6, 1.3), rnd(.05, .12), .02, R() < .5 ? fx.TI.star4 : fx.TI.glow, R() < .5 ? c : c2, '#ffffff', 1, 0, 0, 0, 0, 0, 0, 1.3); } },
   mirror: (fx, f, p, c, c2, k) => { if (R() < .22 * k) fx.flock(around(p, .8, .2, 1.8), 'shard', c, 1, .6, .12, 1.2, .4, c2); },
   saqr: (fx, f, p, c, c2, k) => { EMB(fx, p, c, c2, k); if (R() < .12 * k) fx.flock(around(p, 1, 1, 2), 'feather', c, 1, .8, .15, 1.5, 1.2, c2); },
@@ -90,6 +101,9 @@ export const AMBI = {
 /* the mark a blow leaves: p where, d which way, h heavy, k size */
 const T1 = (fx, p, c, n, s) => { for (let i = 0; i < n; i++) fx.put(p, w.set(R() - .5, R() - .4, R() - .5).normalize().multiplyScalar(s * (.4 + R())), rnd(.25, .5), rnd(.10, .2), .03, fx.TI.star4, c, '#ffffff', 1, 4, 2.2, 0, 0, R() * 6, rnd(-6, 6), 1.4); };
 export const MARK = {
+  zohan: (fx, p, d, h, c, c2) => { for (let i = 0; i < (h ? 9 : 3); i++) fx.flame(q.copy(p).add(w.set(rnd(-.4, .4), rnd(-.5, .3), rnd(-.4, .4))), rnd(.5, 1.0) * (h ? 1.7 : 1), '#6a16ff', '#050009', rnd(.3, .6), rnd(1, 3), 2); T1(fx, p, c, h ? 10 : 4, h ? 10 : 6); },
+  zsalaf: (fx, p, d, h, c, c2, f) => MARK.zohan(fx, p, d, h, c, c2, f), zzalam: (fx, p, d, h, c) => { fx.zap(p, h ? 3 : 1.4, c, h ? 7 : 3, .35); T1(fx, p, c, h ? 10 : 4, 9); }, zlahab: (fx, p, d, h, c, c2) => { for (let i = 0; i < (h ? 6 : 2); i++) fx.flame(p, h ? 2.2 : 1, c, c2, .4, 1.5); T1(fx, p, c, h ? 10 : 4, 8); },
+  drake: (fx, p, d, h, c, c2) => { fx.flock(p, 'shard', c, h ? 18 : 5, h ? 10 : 5, h ? .28 : .17, .8, 4, '#ffffff'); if (h) fx.zap(p, 2, c, 4, .3); },
   shihab: (fx, p, d, h, c, c2, f) => { T1(fx, p, c, h ? 14 : 5, h ? 11 : 6); if (f.form === 1) fx.flame(p, h ? 2.2 : 1, c, c2, .4, 1.5); if (f.form === 2) fx.zap(p, h ? 3 : 1.4, c, h ? 7 : 2, .4); if (h) { fx.chart(p, f.form > 2 ? 2.1 : 1.6, c, .38, d, .3); if (f.form === 3) fx.flash(p, c2, 3, .2); } },
   mirror: (fx, p, d, h, c, c2) => { fx.flock(p, 'shard', c, h ? 22 : 6, h ? 9 : 5, h ? .26 : .16, .9, 6, '#ffffff'); if (h) fx.face(p, d, 2.8, .4, fx.TI.web, c); },
   saqr: (fx, p, d, h, c, c2) => { fx.flame(p, h ? 2.4 : 1.1, c, c2, .4, 1.5); fx.flock(p, 'feather', c, h ? 12 : 3, h ? 7 : 4, h ? .26 : .18, 1.1, 1.6, c2); if (h) fx.blast(p, 1.5, c, '#3a2020', { ground: false, n: 3 }); },

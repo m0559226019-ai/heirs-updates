@@ -6,6 +6,7 @@ import { TALE, ODDS2 } from './tale.js';
 import { storyLv } from './bal.js';
 import { RETELL } from './tale9.js';
 import { STAGED } from './plays.js';
+import { ZT, ZSTAGE, ZNPC } from './zohan.js';
 export { NPC, WHO };
 // dialogue: "who: words". A choice is "? first / second" and its answers start with "1 who:" or "2 who:"
 const say = l => { const m = l.match(/^(?:([12]) )?([a-z_][a-z_0-9]*): (.*)$/); return m ? [m[1], m[2], m[3]] : null; };
@@ -14,7 +15,7 @@ const step = h => { const [cmd, hint] = h.split('|').map(s => s.trim()), [k, ...
   switch (k) { case 't': return { ...o, k: 'talk', n: w[0], d: [] }; case 't*': return { ...o, k: 'talk', n: w[0], d: [], mu: 'heart' }; case 'go': return { ...o, k: 'go', at: w[0], d: [] }; case 'k': return { ...o, k: 'kill', m: w[0], r: w[1], c: +w[2] }; case 'g': return { ...o, k: 'get', c: +w[0], at: w[1], item: w.slice(2).join(' ') };
     case 'w': { const l = kinds(w[1]); return { ...o, k: 'wave', at: w[0], w: l, c: l.length }; } case 'p': { const l = kinds(w[1]); return { ...o, k: 'wave', def: 1, at: w[0], w: l, c: l.length }; } case 'r': return { ...o, k: 'race', a: w[0], at: w[1], t: +w[2] || 0 }; case 's': return { ...o, k: 'seq', at: w[0], c: Math.min(3, +w[1] || 3) }; case 'l': return { ...o, k: 'look', at: w[0], l: [[]], c: 0 };
     case 'e': return { ...o, k: 'esc', n: w[0], a: w[1], at: w[2], w: w[3] ? kinds(w[3]) : [], d: [] }; case 'f': return { ...o, k: 'tail', n: w[0], a: w[1], at: w[2], d: [] }; case 'h': return { ...o, k: 'hunt', m: w[0], at: w[1], nm: w.slice(2).join(' ').replace(/_/g, ' ') }; case 'x': return { ...o, k: 'dive', at: w[0], th: w[1], rooms: w[2], l: [[]], d: [] };
-    case 'd': return { mf: 1, ef: 1, ...o, k: 'duel', e: w[0], a: w[1], at: w[2], pre: [], post: [] }; case 'b': return { ...o, k: 'beast', b: w[0] }; case 'i': return { ...o, k: 'light', s: +w[0] }; } throw new Error('saga: ' + h); };
+    case 'd': return { mf: 1, ef: 1, ...o, k: 'duel', e: w[0], a: w[1], at: w[2], pre: [], post: [] }; case 'F': return { ...o, k: 'film', play: w[0], d: [] }; case 'b': return { ...o, k: 'beast', b: w[0] }; case 'i': return { ...o, k: 'light', s: +w[0] }; } throw new Error('saga: ' + h); };
 export const read = (txt, on) => { let q = null, st = null, into = null, ch = null, ins = -1; for (const raw of txt.split('\n')) { const l = raw.trim(); if (!l || l.startsWith('#')) continue;
     if (l.startsWith('ACT ')) { on.act(l.slice(4)); q = st = null; continue; } if (l.startsWith('= ')) { q = on.old(+l.slice(2)); st = null; ins = -1; continue; }
     if (l.startsWith('AFTER ')) { on.after(l.slice(6).trim(), 1); q = st = null; continue; } if (l.startsWith('BEFORE ')) { on.after(l.slice(7).trim(), 0); q = st = null; continue; } if (l.startsWith('IN ')) { const [, id, n] = l.split(' '); q = on.find(id); ins = n === undefined ? q.s.length : +n; st = null; continue; }
@@ -86,7 +87,10 @@ const GUARD = {
   firstlaw: { m: 'spid', at: 'heart', nm: 'حارسة القصاصات', mod: 'swift', with: 'rust', n: 2, h: 'القصاصات عالقةٌ في خيوط ناسجةٍ قديمة. خذها منها' },
   camel: { m: 'ram', at: 'crater', nm: 'خصم عنتر', n: 1, h: 'كبشٌ يضايق عنتر. اهزمه أمامه كي يرضى' },
   lullaby1: { m: 'shade', at: 'light', nm: 'مقلق المنارة', mod: 'swift', n: 1, h: 'ظلٌّ يدور حول المنارة ولا يدع أحدًا ينام. اهزمه' } };
+// the tale of Zohan stands beside the others and is offered by nobody: one part calls the next
+export const ZQ = []; Object.assign(NPC, ZNPC); read(ZT, { ...none, quest: q => ZQ.push(q) });
+ZQ.forEach((q, i) => { fix(q); q.zo = i + 1; q.need = 0; q.nx = null; if (i) ZQ[i - 1].nx = q.id; q.s.forEach((s, j) => { const p = ZSTAGE[q.id + ':' + j]; if (p) { s.play = p; s.d = []; } if (s.k === 'film') s.d = []; if (s.def) s.nm = 'حجر المرج'; }); SIDE.push(q); });
 for (const q of [...MAIN, ...SIDE]) q.s.forEach((s, i) => { if (s.k !== 'seq') return; const g = GUARD[q.id]; if (!g) throw new Error('no guardian: ' + q.id); q.s[i] = { k: 'hunt', ...g, ...(g.at === 'heart' ? { star: 1 } : {}) }; });
-{ const n = {}; for (const q of MAIN) n[q.lv] = (n[q.lv] || 0) + 1; for (const q of MAIN) q.sh = .68 / n[q.lv]; for (const q of SIDE) q.sh = .16; } // how much of a level each quest is worth
+{ const n = {}; for (const q of MAIN) n[q.lv] = (n[q.lv] || 0) + 1; for (const q of MAIN) q.sh = .68 / n[q.lv]; for (const q of SIDE) q.sh = q.zo ? 1.5 : .16; } // how much of a level each quest is worth
 const place7 = s => { if (s.pc) return s; s.pc = 1; for (const id in s.act || {}) { const q = id === 'm' ? MAIN[s.q] : SIDE.find(q => q.id === id), m = q && PACE[id === 'm' ? key(q) : id], a = s.act[id]; if (m && a) { const n = Math.min(q.s.length - 1, m[a.s] ?? 0); if (n !== a.s) { a.s = n; a.c = 0; a.g = []; } } } return s; };
 export const migrate = s => place7(older(s)); const older = s => { if (s.sv === 3) return s; s.pc = 1; if (s.at > 0) s.ov = { fin: s.sv === 2 ? s.q >= V5.length : s.q >= OLD.length, lv: s.lv || 1 }; if (s.sv === 2) { s.q = s.q >= V5.length ? LAST : Math.max(0, MAIN.findIndex(q => key(q) === V5[s.q])); } else s.q = s.q >= OLD.length ? LATE : Math.max(0, at(s.q)); const side = {}; for (const k in s.act) if (k !== 'm' && SIDE.some(q => q.id === k)) side[k] = { s: 0, c: 0 }; s.act = { m: { s: 0, c: 0 }, ...side }; if (s.q >= MAIN.length) delete s.act.m; s.sv = 3; return s; };

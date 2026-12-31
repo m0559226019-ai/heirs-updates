@@ -126,6 +126,8 @@ export const PO = {
   lie: 'pos 0,-84,0;hip -86;sp -2;hd 8,20,0;aL 4,0,46;fL -30;aR 2,0,30;fR -50;gL 30;gR 30;tL -6,10,8;sL 14;kL 40;tR -26,14,10;sR 52;kR 20',
   situp: 'pos 0,-80,0;hip -34;sp 22;ch 12;hd 8,-14,0;aL 34,0,26;fL -10;wL -60;aR -40,0,20;fR -100;gL 10;gR 30;tL -70,8,8;sL 40;kL 10;tR -92,10,10;sR 96;kR 0',
   sit: 'pos 0,-52,0;hip -4;sp 14;ch 8;hd -8,10,0;aL -30,0,14;fL -50;aR -34,0,16;fR -60;gL 30;gR 30;tL -92,8,8;sL 92;kL 0;tR -86,6,8;sR 70;kR 0',
+  stabP: 'pos 0,-8,12;hip 4,30,0;sp 8,16,0;ch 4,20,0;hd -8,-56,0;aR -92,-34,4;fR -4;wR -4;gR 95;aL 34,0,24;fL -80;gL 70;tL -48,0,6;sL 46;tR 34,0,8;sR 12;kR 34',
+  wound: 'pos 0,-7,2;hip 6,0,0;sp 10,-6,0;ch 6,-8,0;hd -4,34,-4;aR -30,20,12;fR -112;wR 0,0,-10;gR 50;aL 10,0,24;fL -30;gL 60;tL -20,0,7;sL 30;tR -2,0,9;sR 24;kR 6',
   take: 'pos 0,0,0;hip 0,-8,0;sp -4;ch -4,6,0;hd -8;aL 12,0,16;fL -22;gL 40;aR -92,0,6;fR -8;wR -8;gR 0;tL -8,4,5;sL 10;tR 8,0,5;sR 10;kR 6',
   reach: 'pos 0,2,0;hip 0,-10,0;sp -8;ch -8,6,0;hd -26;aL 10,0,14;fL -20;gL 30;aR -150,0,8;fR -8;wR -10;gR 5;tL -4,0,3;sL 6;tR 6,0,4;sR 6;kR 8',
   agony: 'pos 0,-24,0;hip 22;sp 34;ch 20;hd 24;aL -58,24,46;fL -146;aR -58,24,46;fR -146;gL 40;gR 40;tL -60,8,10;sL 84;kL -10;tR -26,8,14;sR 72;kR 10',
@@ -169,4 +171,4 @@ export const STYLE = {
   kusuf: { st: 's_kusuf', a: [['clawRW', 'clawR'], ['clawLW', 'clawL'], ['crossW', 'cross']], f: { d: ['crossW', 'cross'], u: ['clawRW', 'lift'], s: ['clawLW', 'clawL', 360] }, up: 'kuU', fire: 'kuF' },
 };
 STYLE.mirror = STYLE.shihab; STYLE.dab3 = STYLE.sakhr; STYLE.rasool = { ...STYLE.kusuf, up: 'rnU', fire: 'rnF' }; STYLE.ramad = { ...STYLE.saqr, a: [['palmW', 'palm'], ['cutLW', 'cutL'], ['kickW', 'kick', 360]], up: 'kuU', fire: 'rnF' };
-STYLE.sohail = { ...STYLE.saqr, a: [['palmW', 'palm'], ['bigLW', 'bigL'], ['kickW', 'kick', 360]], up: 'bmU', fire: 'bmF' }; STYLE.abur = { ...STYLE.nowara, a: [['kneeW', 'knee'], ['kickW', 'kick', 360], ['spin', 'spin', 540]] }; STYLE.ghumaisa = { ...STYLE.kusuf, a: [['palmW', 'palm'], ['clawLW', 'clawL'], ['crossW', 'cross']], up: 'kuU', fire: 'blF' };
+STYLE.sohail = { ...STYLE.saqr, a: [['palmW', 'palm'], ['bigLW', 'bigL'], ['kickW', 'kick', 360]], up: 'bmU', fire: 'bmF' }; STYLE.abur = { ...STYLE.nowara, a: [['kneeW', 'knee'], ['kickW', 'kick', 360], ['spin', 'spin', 540]] }; STYLE.zohan = { ...STYLE.kusuf, a: [['palmW', 'palm'], ['clawLW', 'clawL'], ['kickW', 'kick', 360]] }; STYLE.drake = { ...STYLE.saqr }; STYLE.zsalaf = STYLE.kusuf; STYLE.zzalam = STYLE.rasool; STYLE.zlahab = STYLE.saqr; STYLE.ghumaisa = { ...STYLE.kusuf, a: [['palmW', 'palm'], ['clawLW', 'clawL'], ['crossW', 'cross']], up: 'kuU', fire: 'blF' };
