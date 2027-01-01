@@ -1,6 +1,6 @@
 // Quest deeds that live and move: walking someone home, following unseen, hunting a named monster, keeping a stone from harm.
 import * as T from 'three';
-import { HF, LIM, PL, ROADS, regionAt, rng, blocked } from './land.js';
+import { HF, LIM, PL, ROADS, onRoad, regionAt, rng, blocked } from './land.js';
 import { plan, freeAt } from './paths.js';
 import { MOB, mobModel, makeNpc } from './mobs.js';
 import { CH } from './data.js';
@@ -9,7 +9,7 @@ import { need, has, geom, skin } from './cast.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), R = Math.random, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 // the way between two places, along the roads when there are any
 export const route = (a, b) => { const from = { [a]: null }, q = [a]; while (q.length) { const c = q.shift(); if (c === b) break; for (const [x, y] of ROADS) { const n = x === c ? y : y === c ? x : null; if (n && !(n in from)) { from[n] = c; q.push(n); } } } let l = [b]; if (b in from) while (from[l[0]]) l.unshift(from[l[0]]); else l = [a, b]; if (l[0] !== a) l.unshift(a);
-  const P = k => { const p = PL[k]; return k === 'lake' ? [p.x + 91 * HF, p.z] : k === 'tower' ? [p.x, p.z + 26 * HF] : k === 'light' ? [p.x, p.z + 11] : k === 'oldtree' ? [p.x, p.z + 12] : k === 'crater' ? [p.x, p.z + 17] : [p.x, p.z]; }, out = []; for (let i = 0; i < l.length - 1; i++) { const [x0, z0] = P(l[i]), [x1, z1] = P(l[i + 1]), n = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 7)); for (let j = i ? 1 : 0; j <= n; j++) out.push([x0 + (x1 - x0) * j / n + Math.sin(j * .9) * 1.4, z0 + (z1 - z0) * j / n + Math.cos(j * .7) * 1.4]); } return out; };
+  const P = k => { const p = PL[k]; return k === 'lake' ? [p.x + 91 * HF, p.z] : k === 'tower' ? [p.x, p.z + 26 * HF] : k === 'light' ? [p.x, p.z + 11] : k === 'oldtree' ? [p.x, p.z + 12] : k === 'crater' ? [p.x, p.z + 17] : [p.x, p.z]; }, out = []; for (let i = 0; i < l.length - 1; i++) { const [x0, z0] = P(l[i]), [x1, z1] = P(l[i + 1]), n = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 7)); for (let j = i ? 1 : 0; j <= n; j++) { const d9 = Math.min(j, n - j) * 7, w9 = Math.min(1, d9 / 70); out.push(onRoad(x0 + (x1 - x0) * j / n, z0 + (z1 - z0) * j / n, w9)); } } return out; };
 export const makeDeeds = X => {
   const { E, run, fx, sfx } = X, a = V(), b = V();
   // someone who walks: a fighter or a villager
@@ -34,7 +34,7 @@ export const makeDeeds = X => {
     esc: { goal: (id, st, r) => r ? r.w.p : V(...X.at(way(st)[0])), step(id, st, r, dt) { const h = X.hero(); if (!r) { const P = way(st); if (Math.hypot(h.p.x - P[0][0], h.p.z - P[0][1]) > 75 || !need1(st)) return; const w = walker(st.n, ...P[0]); w.dir.set(P[1][0] - P[0][0], 0, P[1][1] - P[0][1]).normalize(); run[id] = { w, P, i: 0, go: 0, li: 0, amb: 0, quiet: 0, back: 0 }; return; }
       const w = r.w, d = w.p.distanceTo(h.p), u = r.i / r.P.length; r.quiet -= dt; if (d > 130) { X.stopRun(id); return X.toast('ابتعدتَ كثيرًا. عُد إلى بداية الطريق'); } if (!r.go) { rest(w, dt); if (d < 9) { r.go = 1; sfx.ui(); X.say('رافِقه', 900); } return; }
       if (w.hp <= 0) { const at0 = r.back; for (const m of X.mobs.filter(m => m.cp === r.cp && m.st !== 'die')) X.killMob(m); r.cp = null; r.i = at0; w.p.set(...r.P[at0].slice(0, 1), 0, r.P[at0][1]); w.p.y = X.floor(w.p.x, w.p.z); w.hp = 100; r.amb = Math.max(0, r.amb - 1); r.go = 0; sfx.lose(); return X.toast('سقط رفيقك. أعِد المحاولة من آخر موضعٍ آمن', 3600); }
-      if (r.cp) { if (alive(r.cp)) { w.cower = true; rest(w, dt); return; } r.cp = null; w.cower = false; w.hp = Math.min(100, w.hp + 45); r.back = r.i; X.healed(8); }
+      if (r.cp) { if (alive(r.cp)) { w.cower = true; rest(w, dt); const l9 = X.mobs.filter(m => m.cp === r.cp && m.st !== 'die'); r.lost = l9.some(m => m.p.distanceTo(w.p) < 11 || m.p.distanceTo(h.p) < 7) ? 0 : (r.lost || 0) + dt; if (r.lost > 5) { r.lost = 0; for (const m of l9) { const an = R() * 6.28, f = freeAt(w.p.x + Math.cos(an) * 6, w.p.z + Math.sin(an) * 6, m.r + .3); m.p.set(f[0], X.floor(f[0], f[1]), f[1]); m.st = 'chase'; m.t = 0; m.al = 99; b.copy(m.p); b.y += 1; fx.burst(b, m.d.c, 12, 6, .3); } } return; } r.lost = 0; r.cp = null; w.cower = false; w.hp = Math.min(100, w.hp + 45); r.back = r.i; X.healed(8); }
       const n = (st.w || []).length; if (r.amb < n && u > (r.amb + .7) / (n + .55)) { r.cp = pack(id, st.w[r.amb], w.p.x, w.p.z, X.lv(id)); r.amb++; X.say('كمين!', 900); return; }
       if (d > 19) { rest(w, dt); if ((r.nag = (r.nag || 0) + dt) > 7) { r.nag = 0; X.sub(st.n, 'لا تبتعد عنّي!'); } return; } speakOn(r, st, u); if (move(w, r.P[r.i], st.v || 6.4, dt) && ++r.i >= r.P.length) { X.stopRun(id); X.adv(id); } } },
     // following without being seen

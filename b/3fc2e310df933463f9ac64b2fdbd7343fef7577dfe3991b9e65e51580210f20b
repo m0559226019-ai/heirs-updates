@@ -65,6 +65,8 @@ const raw = (x, z, w) => { const X = x / KM, Z = z / KM;
   const t = n1 * 5.2; h += w.tower * (18 + (Math.floor(t) + ss(.62, 1, t - Math.floor(t))) * 11 + n2 * 4); h += w.frost * (44 + n1 * 48 + Math.pow(vn(X * .016, Z * .016), 3) * 70); h += w.void * (18 + n1 * 18 + Math.pow(vn(X * .045, Z * .045), 4) * 62);
   return h; };
 const segD = (x, z, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(x - a.x - dx * t, z - a.z - dz * t); };
+// where the road really runs beside the straight line between two places
+export const onRoad = (x, z, w = 1) => { let p = x, q = z; for (let i = 0; i < 14; i++) { const u = x - (vn(p * .012, q * .012) - .5) * 64, v = z - (vn(p * .012 + 50, q * .012) - .5) * 64; p = u; q = v; } return [x + (p - x) * w, z + (q - z) * w]; };
 export const roadD = (x, z) => { const X = x + (vn(x * .012, z * .012) - .5) * 64, Z = z + (vn(x * .012 + 50, z * .012) - .5) * 64; let d = 999; for (const [a, b] of ROADS) d = Math.min(d, segD(X, Z, PL[a], PL[b])); return d; };
 
 const HT = new Float32Array((N + 1) * (N + 1)); let ready = false;
