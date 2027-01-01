@@ -5,9 +5,9 @@ import { makeHeaven } from './heaven.js';
 import { makeArts7 } from './arts7.js';
 const V = () => new T.Vector3(), a = V(), b = V(), w = V(), R = Math.random, rnd = (x, y) => x + R() * (y - x);
 export const LEGEND = {
-  kirin: { c: '#ff5a1c', c2: '#ffc45a', bones: ['neck', 'neck', 'head', 'tl1', 'tl3', 'fftL', 'fftR', 'bftL', 'bftR'], fire: 1, sky: '#ff4a24' },
-  fenix: { c: '#a45cff', c2: '#f0dcff', bones: ['waL', 'waR', 'wbL', 'wbR', 'wbL', 'wbR', 'p03', 'p13', 'p23', 'p33', 'p43', 'head'], zap: 1, sky: '#7a3cff' },
-  draco: { c: '#ffa21c', c2: '#fff0b0', bones: ['neck', 'head', 'n1', 'chest', 'hips', 'tl0', 'tl1', 'tl2', 'tl3', 'tl4', 'tl5'], fire: 1, sky: '#ffa030' },
+  kirin: { c: '#ff5a1c', c2: '#ffc45a', bones: ['neck1', 'neck3', 'head', 'tl2', 'tl4', 'tl6', 'fpaL', 'fpaR', 'bpaL', 'bpaR'], fire: 1, sky: '#ff4a24', eye: 1.15 },
+  fenix: { c: '#a45cff', c2: '#f0dcff', bones: ['waL', 'waR', 'wbL', 'wbR', 'wcL', 'wcR', 'wdL', 'wdR', 'tl1', 'tl2', 'tl3', 'head'], zap: 1, sky: '#7a3cff' },
+  draco: { c: '#ffa21c', c2: '#fff0b0', bones: ['neck', 'head', 'neck2', 'chest', 'hips', 'r1', 'r3', 'r5', 'r8', 'r11', 'r13', 'r15'], fire: 1, sky: '#ffa030' },
   king: { c: '#2f8cff', c2: '#c8ecff', bones: ['chest', 'head', 'arL', 'arR', 'foL', 'foR', 'thL', 'thR', 'shL', 'shR'], fire: 1, sky: '#2466ff', calm: .6, eye: .20 },
   emperor: { c: '#ffae24', c2: '#fff0b8', bones: ['chest', 'head', 'arL', 'arR', 'foL', 'foR', 'thL', 'thR', 'shL', 'shR'], fire: 1, sky: '#d89018', calm: .6, eye: .085, halo: 1, sky2: '#c01818', w: ['#ff7a0c', '#ff9c1c', '#ffe08a', '#ffb83a'], w2: ['#c80812', '#f0201a', '#ff9a5a', '#ff4a26'] },
   e_salaf: { c: '#8a4cff', c2: '#e0ccff', bones: ['chest', 'head', 'arL', 'arR', 'foL', 'foR', 'thL', 'thR', 'shL', 'shR'], calm: .7, eye: .16, zap: 1, blk: 1, sky: '#5a1cd0', art: 'صعود الرعد الأرجوانيّ' },

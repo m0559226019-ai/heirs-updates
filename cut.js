@@ -1,6 +1,6 @@
 // The opening film, played with the game's own world and heroes. Everything in it is written for this game.
 import * as T from 'three';
-import { PL, landY } from './land.js';
+import { PL, landY, wideXZ } from './land.js';
 import { makeMob, makeNpc, mobModel } from './mobs.js';
 import { time } from './models.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), R = Math.random, rnd = (a, b) => a + R() * (b - a), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); }, eo = t => 1 - (1 - t) ** 3, lerp = (a, b, k) => a + (b - a) * k;
@@ -25,7 +25,7 @@ export const makeCut = C => {
   const storm = (cx, cz, n, w = 70, up = 95) => { for (let i = 0; i < n; i++) { const x = cx + rnd(-w, w), z = cz + rnd(-w, w), v = V(rnd(-14, 6), -rnd(42, 70), rnd(-10, 14)), y = up + rnd(0, 120), k = (y - G0(x, z)) / -v.y; rain.add(V(x - v.x * k, y, z - v.z * k), v, rnd(.5, 1.5), rnd(14, 30)); } };
   const heroShot = (id, at, ox, oz, form, col, name, tag, clip, say) => ({ d: 2.75, hr: 18.6, cap: [[.35, 2.3, say]], in() { const x = PL[at].x + ox, z = PL[at].z + oz; this.f = put(id, x, z, 1.1, 'charge', { aura: .8 }); this.x = x; this.z = z; this.y = this.f.p.y; card(name, tag, col); sfx.gather(); punch(.7, col); }, up(u, t, dt) { const f = this.f; if (t > .95 && !this.go) { this.go = 1; f.form = form; f.m.setForm(form); f.clip = clip; f.t = 0; f.auraK = .42; a.copy(f.p); a.y += 1; fx.shock(a, col, 10, .6); fx.burst(a, col, 90, 17, .45, .9); fx.debris(f.p, 14, .8); fx.crater(f.p.x, f.p.z, 3); bam(.75); flash(.55); punch(1.2, col); sfx.boom(); sfx.roar(1); } const k = t < .95 ? 0 : eo((t - .95) / 1.8), an = .75 + t * .10, r = t < .95 ? 1.9 - t * .35 : 2.0 + k * .55, H = f.m.by.head.matrixWorld.elements[13] - this.y; eye(this.x + Math.sin(an) * r + (t < .95 ? 0 : .45), this.y + (t < .95 ? H + .12 : H * .62), this.z + Math.cos(an) * r, this.x + (t < .95 ? 0 : .42), this.y + (t < .95 ? H : H * .80), this.z); fov = t < .95 ? 34 : 46; if (R() < .6) fx.spark(a.set(this.x + rnd(-1, 1), this.y, this.z + rnd(-1, 1)), V(0, rnd(3, 9), 0), col, .6, .3); U.foc.value = r; U.rng.value = 3; }, out() { this.go = 0; noCard(); } });
 
-  const nag = PL.nag3, hill = { x: 78, z: -28 };
+  const nag = PL.nag3, hill = (([x, z]) => ({ x, z }))(wideXZ(78, -28));
   const shots = () => [
     { d: 8.5, hr: 0, mu: 'heart', cap: [[1.2, 3.4, 'قبل ألف سنة هبط من السماء نجم… ثمّ توقّف.'], [5.0, 3.2, 'لم يسقط، ولم يرحل. ظلّ واقفًا فوق الدنيا يضيئها.']], in() { land.star.visible = false; star.G.visible = true; star.U.k.value = 0; star.U.a.value = 1; }, up(u) { const e = u * u * (3 - 2 * u); eye(h.x - lerp(250, 150, e), SY + lerp(70, 6, e), h.z + lerp(250, 120, e), h.x, SY - lerp(-20, 6, e), h.z); fov = lerp(50, 38, e); U.fade.value = 1 - ss(0, .22, u); } },
     { d: 6.5, hr: 22, cap: [[.4, 5.4, 'بنى الناس بيوتهم على نوره، وناموا بلا خوف… ونسوا أنّ للظلام صوتًا.']], up(u) { const x = lerp(150, 24, u), z = lerp(-36, 34, u), y = G0(x, z); p0.y = u < .02 ? y : lerp(p0.y, y, .06); eye(x, p0.y + lerp(9, 2.6, u), z, lerp(60, 0, u), nag.y + 2.6, lerp(10, 46, u)); fov = 52; } },

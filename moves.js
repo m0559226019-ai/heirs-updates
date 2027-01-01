@@ -98,6 +98,11 @@ export const PO = {
   step0: 'pos 0,-10,0;hip 30,-14,0;sp 12;ch 6,6,0;hd -30;aL 40,0,26;fL -36;aR -36,0,20;fR -88;gL 80;gR 80;tL -84,0,4;sL 86;kL 4;tR 36,0,4;sR 22;kR 48',
   step1: 'pos 0,-14,0;hip 38,6,0;sp 10;ch 4;hd -34;aL 46,0,30;fL -20;aR 40,0,30;fR -24;gL 80;gR 80;tL -52,0,6;sL 40;kL 10;tR 30,0,6;sR 40;kR 46',
   back0: 'pos 0,-12,0;hip -10;sp 22;ch 12;hd -14;aL -56,0,24;fL -60;aR -50,0,26;fR -64;gL 60;gR 60;tL -58,0,8;sL 60;kL 18;tR -36,0,8;sR 66;kR 26',
+  // on the rock face: one hand reaches while the opposite foot takes the weight
+  clA: 'pos 0,-6,-10;hip 8,6,-4;sp 2,-4,4;ch -2,-6,4;hd -26,4,0;aL -164,6,16;fL -14;gL 60;aR -96,-20,44;fR -84;gR 70;tL -18,24,14;sL 30;kL 8;tR -88,34,22;sR 112;kR 14',
+  clB: 'pos 0,-6,-10;hip 8,-6,4;sp 2,4,-4;ch -2,6,-4;hd -26,-4,0;aR -164,6,16;fR -14;gR 60;aL -96,-20,44;fL -84;gL 70;tR -18,24,14;sR 30;kR 8;tL -88,34,22;sL 112;kL 14',
+  clH: 'pos 0,-10,-8;hip 10;sp 4;ch 0;hd -22,16,0;aL -150,2,24;fL -32;gL 66;aR -138,2,30;fR -44;gR 66;tL -46,28,18;sL 62;kL 10;tR -62,30,20;sR 82;kR 12',
+  clJ: 'pos 0,4,-6;hip 4;sp -6;ch -8;hd -34;aL -172,2,12;fL -8;gL 40;aR -172,2,12;fR -8;gR 40;tL 6,8,8;sL 20;kL 50;tR 14,8,8;sR 34;kR 52',
   glide: 'hip 52;sp -12;ch -14;hd -34;aL 6,0,72;fL -10;aR 6,0,72;fR -10;gL 15;gR 15;tL 8,0,4;sL 16;kL 50;tR 18,0,4;sR 30;kR 52',
   rush: 'hip 78;sp -6;ch -10;hd -58;aL 30,0,16;fL -8;aR 30,0,16;fR -8;gL 80;gR 80;tL 6,0,2;sL 6;kL 58;tR 12,0,2;sR 16;kR 58',
   diveW: 'pos 0,6,0;hip -16,20,0;sp -18,8,0;ch -14,8,0;hd 6,-20,0;aL -30,0,50;fL -70;aR -176,-10,8;fR -40;gL 80;gR 95;tL -70,0,8;sL 100;kL 30;tR 6,0,10;sR 70;kR 44',

@@ -1,5 +1,6 @@
 // The tale of Zohan: the Demonic Emperor betrayed on his own ground, and the dead lad he woke in. Six chapters after the player's own story, played as another man in the same land.
 // The words are read by saga.js; the filmed scenes by acts.js. Its people and places appear only while the tale is being played.
+import { widen } from './land.js';
 import { ZCH2, ZNUM2, ZPL2, ZNPC2, ZWHO2, ZSTAGE2, ZT2, ZPLAYS2 } from './zohan2.js';
 export const SEVEN9 = ['salaf', 'zalam', 'lahab', 'jalid', 'jabal', 'riyah', 'zaman'];
 export const ZCH = ['عرش الأرض المقدّسة الثالثة', 'حلف الأباطرة', 'طعنة سيف ملك الشظايا', 'سقوط الروح في غابة العالم الأوّل', 'ظلٌّ في عائلة فيو', 'شرارة حرب العائلات ونهايتها', ...ZCH2];
@@ -10,6 +11,7 @@ export const ZOF = [0, 1, 2, 3, 4, 4, 5, 5, 6, 6, 7, 8, 9];
 export const ZPL = {
   zpath: { n: 'مفرق الحصاد', x: -42, z: 70, r: 8, zo: 1 }, zwood: { n: 'الغابة الموحشة', x: 98, z: -140, r: 10, zo: 1 }, vio: { n: 'دار فيو', x: -72, z: 184.5, r: 7, lk: 3.7, zo: 1 }, zbridge: { n: 'جسر البحيرة', x: -7, z: 160, r: 13, zo: 1 }, zmead: { n: 'مرج الحصاد', x: -170, z: 20, r: 18, zo: 1 }, zcamp: { n: 'معسكر دريك', x: 60, z: -190, r: 16, zo: 1 }, ...ZPL2,
 };
+for (const k in ZPL) widen(ZPL[k]);
 export const ZNPC = { ...ZNPC2,
   sila: { zo: 1, n: 'ليرا فيو', md: 'sila', at: 'vio', o: [0, -1.2], s: 1, say: 'كلّ ورقةٍ في هذه الدار تحمل دَينًا. وأنا أحمل الورق كلّه.' },
   layan: { zo: 1, n: 'كين فيو', md: 'kin', at: 'vio', o: [6.8, -1.2], s: .95, say: 'أشعلتُ فانوسك كلّ ليلة. قلتُ: من يعرف الطريق يعود.' },

@@ -3,7 +3,8 @@ import * as T from 'three';
 import { thing, skin } from './cast.js';
 import { makePlain, lodded } from './toonmat.js';
 import { GX, castShadow, dropShadow, shadowsDirty, retire } from './gfx.js';
-import { groundMat, makeMeadow, makeWater } from './earth.js';
+import { groundMat, makeWater } from './earth.js';
+import { makeMeadow } from './meadow.js';
 import { makeSky, setSky, SK } from './sky.js';
 import { merge, trunks } from './land.js';
 import { time } from './models.js';
@@ -21,7 +22,7 @@ export const makeArena = (a, k, q = 1) => {
     P.set([x, y - .02, z], n * 3); v.set(arenaY(x - 1, z) - arenaY(x + 1, z), 2, arenaY(x, z - 1) - arenaY(x, z + 1)).normalize(); Nn.set([v.x, v.y, v.z], n * 3); const am = (a.grass ? 1 : 0) * (1 - path * 1.3) * (1 - clamp(sl * 1.3 - .5, 0, 1)) * (1 - wet); col.set([b8(c0.r ** .4545), b8(c0.g ** .4545), b8(c0.b ** .4545), 255], n * 4); rk.set([b8(c1.r ** .4545), b8(c1.g ** .4545), b8(c1.b ** .4545), b8(a.pathK ?? .35)], n * 4); w1.set([b8(path), b8(Math.max(a.surf === 3 ? 1 : 0, wet)), b8(a.surf === 4 ? 1 : 0), b8(a.path ? path * 1.1 : 0)], n * 4);
     t1[n * 4] = hf(y); t1[n * 4 + 1] = hf(clamp(am, 0, 1)); t2[n * 4] = hf(c0.r); t2[n * 4 + 1] = hf(c0.g); t2[n * 4 + 2] = hf(c0.b); if (i < N && j < N) idx.push(n, n + M, n + 1, n + 1, n + M, n + M + 1); }
   const four = (u, k2) => new T.InterleavedBufferAttribute(new T.InterleavedBuffer(u, 4), k2, 0, true), cb = new T.InterleavedBuffer(col, 4); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(Nn, 3)); g.setAttribute('color', new T.InterleavedBufferAttribute(cb, 3, 0, true)); g.setAttribute('ao', new T.InterleavedBufferAttribute(cb, 1, 3, true)); g.setAttribute('rk', new T.BufferAttribute(rk, 4, true)); g.setAttribute('w1', new T.BufferAttribute(w1, 4, true)); g.setIndex(new T.BufferAttribute(new Uint32Array(idx), 1)); g.boundingSphere = new T.Sphere(new T.Vector3(), span); const gm = groundMat({ dirt: a.dirtC || hx(a.ground, .12), slab: a.slab || hx(a.rock, .5), tile: a.path, ctr: new T.Vector3(0, 0, a.path ? 5.4 : -1) }), gr = new T.Mesh(g, gm); G.add(gr);
-  const tex = d => { const t = new T.DataTexture(d, M, M, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; }, hT = tex(t1), cT = tex(t2), extra = []; let meadow = null; if (a.grass) { meadow = makeMeadow({ hT, cT, map, near: 20000, far: 16000, flowers: a.flowers ?? 700, tip: a.grass }); meadow.set([1, .8, .55, .3][q]); G.add(meadow.G); }
+  const tex = d => { const t = new T.DataTexture(d, M, M, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; }, hT = tex(t1), cT = tex(t2), extra = []; let meadow = null; if (a.grass) { const g3 = new Uint8Array(M * M * 4); for (let i = 0; i < M * M; i++) { g3[i * 4] = g3[i * 4 + 1] = 127; g3[i * 4 + 2] = 255; } const gT = new T.DataTexture(g3, M, M, T.RGBAFormat); gT.minFilter = gT.magFilter = T.LinearFilter; gT.needsUpdate = true; meadow = makeMeadow({ hT, cT, gT, map, near: 16000, mid: 9000, far: 7000, flowers: a.flowers ?? 1600, tip: a.grass }); meadow.set([1, .8, .55, .3][q]); G.add(meadow.G); }
   if (a.sea) { const s = makeWater({ hT, cT, map, size: 1400 }); s.position.y = -2.2; G.add(s); extra.push(s); }
   const sky = makeSky(); G.add(sky);
   const breaks = [], tall = a.spire ? 'spire' : 'mesa', spots = [], free = (d0, d1, gap) => { for (let t = 0; t < 40; t++) { const an = R() * 6.283, d = rnd(d0, d1), x = Math.cos(an) * d, z = Math.sin(an) * d; if (a.sea && arenaY(x, z) < -1.4) continue; if (spots.every(s => Math.hypot(s[0] - x, s[1] - z) > gap + s[2])) { spots.push([x, z, gap]); return [x, z]; } } return null; };
