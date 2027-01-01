@@ -1,0 +1,92 @@
+Warning:
+Unable to load the following plugins:
+
+	libfilter_ao.so: libfilter_ao.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_ao.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libfilter_meshing.so: libfilter_meshing.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_meshing.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libfilter_plymc.so: libfilter_plymc.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_plymc.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libfilter_sample_gpu.so: libfilter_sample_gpu.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_sample_gpu.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libfilter_sdfgpu.so: libfilter_sdfgpu.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_sdfgpu.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libfilter_ssynth.so: libfilter_ssynth.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_ssynth.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libfilter_texture_defragmentation.so: libfilter_texture_defragmentation.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_texture_defragmentation.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libio_base.so: libio_base.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libio_base.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libio_x3d.so: libio_x3d.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libio_x3d.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+
+0 {'vae', 'model', 'conditioner'}
+2 model missing [] extra []
+66 step 0
+114 step 1
+198 step 2
+272 step 3
+321 step 4
+393 step 5
+PointCrossAttentionEncoder INFO: pc_sharpedge_size is given, using pc_size=5120, pc_sharpedge_size=5120
+405 vae missing ['encoder.input_proj.weight', 'encoder.input_proj.bias', 'encoder.cross_attn.attn.c_q.weight', 'encoder.cross_attn.attn.c_kv.weight', 'encoder.cross_attn.attn.c_proj.weight'] extra []
+412 vae ok
+Hierarchical Volume Decoding [r65]:   0%|          | 0/14 [00:00<?, ?it/s]Hierarchical Volume Decoding [r65]:   7%|▋         | 1/14 [00:04<00:57,  4.43s/it]Hierarchical Volume Decoding [r65]:  14%|█▍        | 2/14 [00:09<00:57,  4.79s/it]Hierarchical Volume Decoding [r65]:  21%|██▏       | 3/14 [00:14<00:54,  4.95s/it]Hierarchical Volume Decoding [r65]:  29%|██▊       | 4/14 [00:19<00:51,  5.11s/it]Hierarchical Volume Decoding [r65]:  36%|███▌      | 5/14 [00:24<00:42,  4.73s/it]Hierarchical Volume Decoding [r65]:  43%|████▎     | 6/14 [00:26<00:31,  3.97s/it]Hierarchical Volume Decoding [r65]:  50%|█████     | 7/14 [00:29<00:24,  3.49s/it]Hierarchical Volume Decoding [r65]:  57%|█████▋    | 8/14 [00:31<00:19,  3.19s/it]Hierarchical Volume Decoding [r65]:  64%|██████▍   | 9/14 [00:34<00:14,  3.00s/it]Hierarchical Volume Decoding [r65]:  71%|███████▏  | 10/14 [00:36<00:11,  2.92s/it]Hierarchical Volume Decoding [r65]:  79%|███████▊  | 11/14 [00:39<00:08,  2.83s/it]Hierarchical Volume Decoding [r65]:  86%|████████▌ | 12/14 [00:42<00:05,  2.76s/it]Hierarchical Volume Decoding [r65]:  93%|█████████▎| 13/14 [00:44<00:02,  2.69s/it]Hierarchical Volume Decoding [r65]: 100%|██████████| 14/14 [00:46<00:00,  2.43s/it]Hierarchical Volume Decoding [r65]: 100%|██████████| 14/14 [00:46<00:00,  3.32s/it]
+/home/claude/gen/hy/hy3dgen/shapegen/models/autoencoders/volume_decoders.py:81: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/python_variable_indexing.cpp:358.)
+  sliced = padded[slice_dims]
+Hierarchical Volume Decoding [r129]:   0%|          | 0/23 [00:00<?, ?it/s]Hierarchical Volume Decoding [r129]:   4%|▍         | 1/23 [00:02<00:54,  2.50s/it]Hierarchical Volume Decoding [r129]:   9%|▊         | 2/23 [00:04<00:52,  2.50s/it]Hierarchical Volume Decoding [r129]:  13%|█▎        | 3/23 [00:07<00:50,  2.50s/it]Hierarchical Volume Decoding [r129]:  17%|█▋        | 4/23 [00:10<00:47,  2.52s/it]Hierarchical Volume Decoding [r129]:  22%|██▏       | 5/23 [00:12<00:45,  2.53s/it]Hierarchical Volume Decoding [r129]:  26%|██▌       | 6/23 [00:15<00:43,  2.54s/it]Hierarchical Volume Decoding [r129]:  30%|███       | 7/23 [00:17<00:40,  2.55s/it]Hierarchical Volume Decoding [r129]:  35%|███▍      | 8/23 [00:20<00:38,  2.55s/it]Hierarchical Volume Decoding [r129]:  39%|███▉      | 9/23 [00:22<00:35,  2.55s/it]Hierarchical Volume Decoding [r129]:  43%|████▎     | 10/23 [00:25<00:33,  2.56s/it]Hierarchical Volume Decoding [r129]:  48%|████▊     | 11/23 [00:28<00:30,  2.58s/it]Hierarchical Volume Decoding [r129]:  52%|█████▏    | 12/23 [00:30<00:28,  2.59s/it]Hierarchical Volume Decoding [r129]:  57%|█████▋    | 13/23 [00:33<00:26,  2.60s/it]Hierarchical Volume Decoding [r129]:  61%|██████    | 14/23 [00:35<00:23,  2.61s/it]Hierarchical Volume Decoding [r129]:  65%|██████▌   | 15/23 [00:38<00:20,  2.58s/it]Hierarchical Volume Decoding [r129]:  70%|██████▉   | 16/23 [00:40<00:17,  2.55s/it]Hierarchical Volume Decoding [r129]:  74%|███████▍  | 17/23 [00:43<00:15,  2.54s/it]Hierarchical Volume Decoding [r129]:  78%|███████▊  | 18/23 [00:45<00:12,  2.53s/it]Hierarchical Volume Decoding [r129]:  83%|████████▎ | 19/23 [00:48<00:10,  2.52s/it]Hierarchical Volume Decoding [r129]:  87%|████████▋ | 20/23 [00:50<00:07,  2.51s/it]Hierarchical Volume Decoding [r129]:  91%|█████████▏| 21/23 [00:53<00:05,  2.50s/it]Hierarchical Volume Decoding [r129]:  96%|█████████▌| 22/23 [00:55<00:02,  2.50s/it]Hierarchical Volume Decoding [r129]: 100%|██████████| 23/23 [00:56<00:00,  2.04s/it]Hierarchical Volume Decoding [r129]: 100%|██████████| 23/23 [00:56<00:00,  2.47s/it]
+Hierarchical Volume Decoding [r257]: 0it [00:00, ?it/s]Hierarchical Volume Decoding [r257]: 0it [00:00, ?it/s]
+Traceback (most recent call last):
+  File "/home/claude/gen/run.py", line 37, in <module>
+    L=HierarchicalVolumeDecoding()(z,v.geo_decoder,bounds=1.01,num_chunks=20000,mc_level=0.,octree_resolution=octr,enable_pbar=False); log('grid',L.shape)
+  File "/home/claude/gen/venv/lib/python3.13/site-packages/torch/utils/_contextlib.py", line 157, in no_grad
+    return func(*args, **kwargs)
+  File "/home/claude/gen/hy/hy3dgen/shapegen/models/autoencoders/volume_decoders.py", line 272, in __call__
+    grid_logits = torch.cat(batch_logits, dim=1)
+ValueError: torch.cat(): expected a non-empty list of Tensors
+Warning:
+Unable to load the following plugins:
+
+	libfilter_ao.so: libfilter_ao.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_ao.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libfilter_meshing.so: libfilter_meshing.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_meshing.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libfilter_plymc.so: libfilter_plymc.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_plymc.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libfilter_sample_gpu.so: libfilter_sample_gpu.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_sample_gpu.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libfilter_sdfgpu.so: libfilter_sdfgpu.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_sdfgpu.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libfilter_ssynth.so: libfilter_ssynth.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_ssynth.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libfilter_texture_defragmentation.so: libfilter_texture_defragmentation.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libfilter_texture_defragmentation.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libio_base.so: libio_base.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libio_base.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+	libio_x3d.so: libio_x3d.so does not seem to be a Qt Plugin.
+
+Cannot load library /home/claude/gen/venv/lib/python3.13/site-packages/pymeshlab/lib/plugins/libio_x3d.so: (libOpenGL.so.0: cannot open shared object file: No such file or directory)
+
+PointCrossAttentionEncoder INFO: pc_sharpedge_size is given, using pc_size=5120, pc_sharpedge_size=5120
+137 coarse 0.06603789089849267
+fine points 3745152
+829 fine
+pieces [1587996, 1668, 1092, 1080, 1052, 1012]
+832 faces 1615112 [[-0.98, -1.0, -0.81], [0.95, 1.0, 0.84]] volume 0.5588515944702189
