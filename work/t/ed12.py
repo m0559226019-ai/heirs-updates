@@ -1,0 +1,52 @@
+from ed4 import ed
+G='/home/claude/g3/'
+ed(G+'rpg.js',[
+("s1: () => cast(save.eq[0]),","s1: () => cast(pro ? pro.pulse ? 'pulse' : null : save.eq[0]),"),
+("ally = null, dead = 0, started = false;","ally = null, dead = 0, started = false, co = null, vic = null;"),
+("E.duel({ mu: st.mu,","E.duel({ no: st.p ? null : ['beam', 'ult'].filter(k => !know(k)), mu: st.mu,"),
+("arrow(x, [w / 2, w / 2], 9); };","for (const n of nests) dot(x, f(n.p.x, n.p.z), 5, save.rk >= n.t ? RANKS[n.t].c : '#5a5470', 1); if (co && co.mate) dot(x, f(co.mate.p.x, co.mate.p.z), 6, '#7dff9a'); arrow(x, [w / 2, w / 2], 9); };"),
+("arrow(x, f(hero.p.x, hero.p.z), 12);","for (const n of nests) dot(x, f(n.p.x, n.p.z), 8, save.rk >= n.t ? RANKS[n.t].c : '#5a5470', 1); if (co && co.mate) dot(x, f(co.mate.p.x, co.mate.p.z), 10, '#7dff9a'); arrow(x, f(hero.p.x, hero.p.z), 12);"),
+("const l = [head('المهام')];","const l = [head('مسار القوّة'), row(`مرتبة «${RANKS[save.rk].n}»`, capped() ? 'مستواك مختوم. اكسر الختم عند أيّ مشكاةٍ مضيئة' : `سقف المستوى ${RANKS[save.rk].cap}. اضغط لترى مهاراتك وما ينتظرك`, openPath, 0, 1), ...coRows(), head('المهام')];"),
+("n >= 25)); }","n >= 4 + save.rk * 3)); if (save.up[k] >= 4 + save.rk * 3) l.at(-1).lastChild.textContent = 'بلغ حدّ مرتبتك الحاليّة'; }"),
+("  const close = () => { busy = false;","""  // the road of power: every stage, and everything still ahead
+  const openPath = () => { busy = true; E.open('path'); $('ptT').textContent = `مرتبة «${RANKS[save.rk].n}» · المستوى ${save.lv} من ${RANKS[save.rk].cap} · الهجوم ${Math.round(atk(save))} · الصحّة ${Math.round(hpMax(save))}`;
+    $('ptR').replaceChildren(...RANKS.map((r, i) => { const e = document.createElement('div'); e.className = i < save.rk ? 'done' : i === save.rk ? 'now' : ''; e.style.setProperty('--k', r.c); e.innerHTML = '<i></i>'; const n = document.createElement('b'), s = document.createElement('small'); n.textContent = r.n; s.textContent = 'حتّى ' + r.cap; e.append(n, s); return e; }));
+    $('ptL').replaceChildren(...LADDER.map(q => { const on = know(q.id), e = document.createElement('div'); e.className = 'sk ' + q.k + (on ? '' : ' no'); const i = document.createElement('i'); i.innerHTML = icon(on ? q.ic : 'lock'); const d = document.createElement('div'), n = document.createElement('b'), s = document.createElement('span'); n.textContent = q.n; s.textContent = on ? q.s : q.rk !== undefined ? `يُفتح في مرتبة «${RANKS[q.rk].n}»` : `يُفتح عند المستوى ${q.lv}`; d.append(n, s); e.append(i, d);
+      if (on && (q.k === 'skill' || q.id === 'beam' || q.id === 'ult')) { const g = degree(save.sk[q.id]), u = save.sk[q.id] || 0, p = document.createElement('small'); p.textContent = '◆'.repeat(g) + '◇'.repeat(5 - g) + (g < 5 ? `  ${u} من ${HONE[g]}` : '  أتقنتَها'); d.append(p); }
+      if (on && q.k === 'skill') { const w = document.createElement('div'); w.className = 'eq'; for (const k of [0, 1]) { const x = document.createElement('button'); x.textContent = 'زرّ ' + (k + 1); x.setAttribute('aria-pressed', save.eq[k] === q.id); x.onclick = () => { sfx.ui(); const o = save.eq[k], at = save.eq.indexOf(q.id); if (at >= 0) save.eq[at] = at === k ? null : o; if (at !== k) save.eq[k] = q.id; store(); const y = $('ptL').scrollTop; openPath(); $('ptL').scrollTop = y; }; w.append(x); } e.append(w); } return e; })); };
+  const coRows = () => [];
+  const close = () => { busy = false;"""),
+("$('out').onclick = () => {","$('ptX').onclick = close; $('ps').onclick = () => { if (E.live() && !busy && !pro) { sfx.ui(); openPath(); } }; $('out').onclick = () => {"),
+("speak: id =>","breakSeal: () => breakSeal(shr[0]), rf: () => rf, rfEnd, know, cast, cds, nests, wakeNest, gain, openPath, notes, note, speak: id =>"),
+])
+ed(G+'game.js',[
+("const screens = ['home',","const screens = ['path', 'home',"),
+("const finale = (f, far) => { const o = foe(f); if (mode !== 'play' ||","const finale = (f, far) => { const o = foe(f); if (f.player && fight.no && fight.no.includes('ult')) return; if (mode !== 'play' ||"),
+("const special = f => { if (!free(f)","const special = f => { if (f.player && fight.no && fight.no.includes('beam')) return; if (!free(f)"),
+("$('beam').classList.toggle('off', P.en < 45);","{ const no = fight && fight.no || []; $('shot').hidden = $('s1').hidden = $('s2').hidden = false; $('s1').hidden = $('s2').hidden = true; $('beam').hidden = no.includes('beam'); $('ult').hidden = no.includes('ult'); } $('beam').classList.toggle('off', P.en < 45);"),
+("'ult', 'chg', 'form', 'up', 'dn', 'use', 'eat']) {","'ult', 'chg', 'form', 'up', 'dn', 'use', 'eat', 's1', 's2']) {"),
+("KeyF: 'use', KeyR: 'eat' }","KeyF: 'use', KeyR: 'eat', Digit1: 's1', Digit2: 's2', KeyO: 'ult' }"),
+("up: () => lift = 1, dn: () => lift = -1 })[k]();","s1() { }, s2() { }, use() { }, eat() { }, up: () => lift = 1, dn: () => lift = -1 })[k]();"),
+("if (on('mapS')) $('mapX').click();","if (on('mapS')) $('mapX').click(); else if (on('path')) $('ptX').click();"),
+])
+ed(G+'data.js',[("m: 1.8, hair: '#0e1024' }] },","m: 1.8, hair: '#0e1024' }, { n: 'وارث الشهب', c: '#ffc44a', c2: '#fff6dc', m: 2.2, hair: '#141018' }] },")])
+ed(G+'forms.js',[("h: [-.9, .8], spin: .6 }] }],\n  mirror:","""h: [-.9, .8], spin: .6 }] },
+    { hg: ['#ffd98a', .34], gal: ['#ffb03a', .55], eye: 1, pw: .16, crack: .6, list: [{ k: 'halo', t: 'chart1', r: 1.40, spin: .10, z: -.46 }, { k: 'halo', t: 'ring', r: 1.58, spin: -.16, z: -.48 }, { k: 'halo', t: 'chart2', r: .84, spin: -.26, z: -.42 }, { k: 'wing', n: 8, L: 2.6, W: .20, fall: .55 }, { k: 'fan', n: 16, r: 1.36, s: .22, a0: 0, a1: 337, w: .14, z: -.45 }, { k: 'orb', t: 'star4', n: 14, r: 1.15, s: .11, h: [-1, .9], spin: .5 }, { k: 'orb', n: 7, r: 1.35, s: .07, h: [-.6, .6], spin: -.8, w: .6 }] }],
+  mirror:""")])
+ed('index.src.html',[
+('<button id="form" hidden>','<button id="s1" class="sk1" hidden aria-label="المهارة الأولى"></button><button id="s2" class="sk1" hidden aria-label="المهارة الثانية"></button><button id="form" hidden>'),
+('<div id="goal"><span></span></div>','<div id="goal"><span></span></div><div id="mate" hidden><b></b><i><u></u></i></div><div id="rft" hidden></div>'),
+('<div id="tip"><b id="tipH">','<div id="gain"><i id="gnI"></i><div><small id="gnK"></small><b id="gnT"></b><span id="gnS"></span></div></div><div id="tip"><b id="tipH">'),
+('<div class="scr" id="talk" hidden>','<div class="scr deep" id="path" hidden><h2>مسار القوّة</h2><p id="ptT"></p><div id="ptR"></div><div id="ptL"></div><div class="two"><button class="main" id="ptX">عودة إلى اللعبة</button></div></div>\n<div class="scr" id="talk" hidden>'),
+('>4.2<','>5.0<')])
+css=open('ui.css').read()+"""
+/* growth */
+#btns .sk1{width:54px;height:54px;border-color:#9fe8ff;background:conic-gradient(#0b0a19d0 calc(var(--r,0)*1%),#0000 0),radial-gradient(circle at 50% 26%,#2f5878e0,#0f0d20e6 76%)}#btns .sk1 svg{width:24px;height:24px}#btns #s1{right:228px;bottom:66px}#btns #s2{right:216px;bottom:126px}
+#ps{pointer-events:auto}.duel #ps{pointer-events:none}#xp.seal{background:linear-gradient(90deg,#ff7a45,#ffd35c);animation:seal 1s infinite alternate}@keyframes seal{to{filter:brightness(1.7)}}
+#gain{position:fixed;left:14px;top:176px;z-index:3;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;width:min(330px,42vw);padding:9px 12px 11px 16px;pointer-events:none;opacity:0;transform:translateX(-60px);direction:rtl;background:linear-gradient(to left,#0b0a19f2,#1b1738e0 70%,#0b0a1900);border-right:3px solid var(--k)}#gain.on{opacity:1;transform:none;transition:opacity .25s,transform .45s cubic-bezier(.1,1.2,.3,1)}#gain i{width:52px;height:52px;display:grid;place-content:center;background:radial-gradient(circle,color-mix(in srgb,var(--k) 60%,#0000),#0000 70%)}#gain svg{width:34px;height:34px;fill:none;stroke:var(--k);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--k))}#gain small{display:block;font-size:12.5px;color:var(--k);font-weight:700}#gain b{display:block;font:700 25px/1.35 var(--T);color:#fff3cf}#gain span{display:block;font-size:13px;line-height:1.5;color:#e4dac6}.film #gain{display:none}
+#rft{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:5px 26px 7px;font-weight:700;font-size:16px;color:#ffe7b4;background:linear-gradient(90deg,#0b0a1900,#0b0a19d8 16%,#0b0a19d8 84%,#0b0a1900);white-space:nowrap}
+#mate{position:absolute;left:0;top:0}#mate b{position:absolute;left:-70px;width:140px;bottom:9px;text-align:center;font-size:12.5px;color:#b8ffcb;text-shadow:0 1px 3px #000}#mate i{position:absolute;left:-30px;width:60px;height:5px;background:#0b0a19c9;overflow:hidden}#mate u{display:block;height:100%;background:#5fe08a;transform-origin:left}
+#path{gap:6px}#path p{margin:0;font-size:14.5px}#ptR{display:flex;gap:0;flex:none}#ptR div{position:relative;flex:1;text-align:center;opacity:.42;padding-top:2px}#ptR div::before{content:"";position:absolute;top:18px;right:0;width:100%;height:2px;background:var(--hair)}#ptR i{position:relative;display:block;width:32px;height:32px;margin:0 auto;clip-path:var(--star);background:#3a3558}#ptR .done,#ptR .now{opacity:1}#ptR .done i,#ptR .now i{background:var(--k)}#ptR .now i{animation:beat .7s infinite alternate}#ptR b{display:block;font-size:14px;line-height:1.35;color:#ffe7b4}#ptR .now b{color:var(--k)}#ptR small{font-size:11px;color:#cfc4ae}
+#ptL{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;align-content:start}.sk{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:7px 12px;background:linear-gradient(to left,#2a2350d9,#141128c9);border-right:3px solid #8fa0c8}.sk.skill{border-color:#6fd8ff}.sk.form{border-color:#ffb03a}.sk.pass{border-color:#8dff9a}.sk.no{opacity:.5;border-color:#4a4668}.sk>i svg{width:32px;height:32px;fill:none;stroke:#ffeec4;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}.sk b{display:block;font-size:16px;line-height:1.35;color:#ffe7b4}.sk span{display:block;font-size:12.8px;line-height:1.45;color:#d9cfbb}.sk small{font-size:12px;color:#8fe8ff;letter-spacing:.04em}.eq{display:grid;gap:5px}.eq button{min-height:34px;padding:0 12px;font-size:12.5px;font-weight:700;background:#1b1738;border:1px solid var(--hair)}.eq button[aria-pressed=true]{background:linear-gradient(#ffe9ae,#c8923f);color:#241804}
+"""
+open('ui.css','w').write(css)

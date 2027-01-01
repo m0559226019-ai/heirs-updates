@@ -1,0 +1,12 @@
+from h import *
+S=json.loads(PRO);S.update(lv=30,rk=4,q=40,eq=[None,None],gl=0,sv=3,fl=1,form=0);G=Game(915,412,lvl=0,save=json.dumps(S));D='G.rpg.dbg.';ev=G.ev;G.world();G.step(.5);ev("G.act('skip')")
+ev(f"({D}save().hr=9,{D}put(-150,60),{D}look(2.2,.2))");G.step(.6)
+L=lambda t:print(t,ev(f"[{D}hero().p.x|0,{D}hero().p.z|0,+{D}hero().p.y.toFixed(2),+{D}LY({D}hero().p.x,{D}hero().p.z).toFixed(2),{D}wing.on,+{D}wing.S.toFixed(1),{D}hero().st,{D}hero().gr,{D}hero().air,G.mode(),document.getElementById('toast').textContent]"),flush=True)
+L('0');ev("G.act('chg');G.btn.chg=true");G.step(.55);L('1');G.step(.7);L('2');ev("G.btn.chg=false");G.step(.5);L('3')
+ev("G.mv.y=-1")
+for i in range(12): G.step(.05,40);L('m')
+ev("G.btn.grd=true")
+for i in range(6): G.step(.05,40);L("d")
+ev("G.btn.grd=false")
+for i in range(6): G.step(.1,40);L("f")
+G.end()

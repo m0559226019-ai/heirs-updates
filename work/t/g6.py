@@ -1,0 +1,45 @@
+from ed4 import ed
+R='/home/claude/g3/rpg.js'; G='/home/claude/g3/game.js'; I='/home/claude/index.src.html'; U='/home/claude/ui.css'
+ed(G,[
+("if (!host && !api) { const at = Array.isArray(m.d.at) && m.d.at.every(Number.isFinite) ? m.d.at : null; api = rpg.coop(out, false, at); on && on(); } return; }","const it = m.d && m.d.me || {}; if (!host && !api) { const at = Array.isArray(m.d.at) && m.d.at.every(Number.isFinite) ? m.d.at : null; api = rpg.coop(out, false, at, it); on && on(); } else if (api) api.who(it); return; }"),
+("api = rpg.coop(out, true); on && on(); } } },","api = rpg.coop(out, true, null, me.it); on && on(); } } },"),
+])
+ed(R,[
+("return { hear: coHear, end: coEnd }; },","return { hear: coHear, end: coEnd, who: d => { if (!co) return; co.it = d || {}; if (co.mate) wear(); } }; },"),
+("const mateOff = () => {","const toneOf = mine => { const h = co.host ? E.me().tn : +(co.it.tn) || 0, g = E.tones2(h, co.host ? +(co.it.tn) || 0 : E.me().tn), t = (co.host === !!mine ? h : g) % E.TONES.length; return E.TONES[t] || E.TONES[0]; }, mateName = () => E.cleanName(co.it.nm) || 'صديقك', wear = () => { const a1 = toneOf(1), b1 = toneOf(0); if (hero) hero.m.dye(a1.d, a1.c); if (co.mate) co.mate.m.dye(b1.d, b1.c); $('mate').style.setProperty('--k', b1.c); }, bare = () => { if (hero) hero.m.dye(null); E.TELL.sweep(1); };\n  const mateOff = () => {"),
+("g.p.copy(hero.p); g.m.root.visible = false; co.fresh = 1; };","g.p.copy(hero.p); g.m.root.visible = false; co.fresh = 1; wear(); };"),
+("const s = `${CH[g.id].n} · ${g.lv}${d > 12 ? ` · ${d} م` : ''}`;","const s = `${mateName()} · ${g.lv}${d > 12 ? ` · ${d} م` : ''}`;"),
+("const coShow = dt => { if (!co || !co.mate) return; const g = co.mate, el = $('mate'); if (co.far)","const coShow = dt => { if (!co || !co.mate) return; const g = co.mate, el = $('mate'); if (!E.stage().on) { E.TELL.ring(hero, toneOf(1).c, floor(hero.p.x, hero.p.z)); if (!co.far) E.TELL.ring(g, toneOf(0).c, floor(g.p.x, g.p.z)); } if (co.far)"),
+("co = null; vic = hero; toast(why === 'bye'","co = null; bare(); vic = hero; toast(why === 'bye'"),
+("co = null; vic = hero; L.leave(); };","co = null; bare(); vic = hero; L.leave(); };"),
+("toast(d === 'ult' ? `${CH[co.mate.id].n}: ${CH[co.mate.id].ult}!` : `${CH[co.mate.id].n} يتحوّل!`, 2200);","toast(d === 'ult' ? `${mateName()}: ${CH[co.mate.id].ult}!` : `${mateName()} يتحوّل!`, 2200);"),
+("if (co && co.mate) dot(x, f(co.mate.p.x, co.mate.p.z), 6, '#7dff9a'); arrow(x, [w / 2, w / 2], 9); };","if (co && co.mate) dot(x, f(co.mate.p.x, co.mate.p.z), 6, toneOf(0).c); arrow(x, [w / 2, w / 2], 9); };"),
+("if (co && co.mate) dot(x, f(co.mate.p.x, co.mate.p.z), 10, '#7dff9a');","if (co && co.mate) dot(x, f(co.mate.p.x, co.mate.p.z), 10, toneOf(0).c);"),
+("if (rm) return foes ? null : rm.near(t);","if (rm) return foes ? null : rm.near(t); if (co && co.mate && !co.far && !foes) t(co.mate.p, `نازِل ${mateName()}`, () => E.challenge(), 3);"),
+("const coRows = () => co ? [","const coRows = () => co ? [...(co.mate && !co.far ? [row(`نازِل ${mateName()}`, 'بطلك ضدّ بطله، ثمّ تعودان إلى المكان نفسه', () => { if (foes) return $('bagT').textContent = 'أنهِ القتال أوّلًا'; close(); E.challenge(); }, 0, 1)] : []), "),
+("co.mate ? `${CH[co.mate.id].n} معك في العالم`","co.mate ? `${mateName()} معك في العالم`"),
+("if (o) { hero.p.copy(o.p); hero.dir.copy(o.dir); }","if (o) { hero.p.copy(o.p); hero.dir.copy(o.dir); } if (co) { const t = toneOf(1); hero.m.dye(t.d, t.c); }"),
+])
+ed(I,[
+("<div id=\"stw\"><i id=\"stm\"></i></div>","<div id=\"stw\"><i id=\"stm\"></i></div>"),
+])
+import re
+s=open(I).read()
+m=re.search(r'<button id="form".*?</button>',s); print(m.group(0)); s=s.replace(m.group(0),'<button id="form" hidden><b id="fmT">تحوَّل</b></button><button id="ki" aria-label="شحن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 3-5 0 2 1 3 2 3 1-3 0-6 1-9z"/><path d="M4 21h16"/></svg><span>شحن</span></button>')
+s=s.replace('<div id="combo"></div>','<div id="combo"></div><div id="fms" hidden></div><div id="ask" hidden><b id="askT"></b><button id="askY">أقبل النزال</button><button id="askN">ليس الآن</button></div>',1)
+s=s.replace('<b id="pn"></b>','<b id="pn"></b><em class="pow" id="pw"></em>',1).replace('<b id="bn"></b>','<b id="bn"></b><em class="pow" id="bw"></em>',1)
+open(I,'w').write(s)
+u=open(U).read()
+import re
+m=re.search(r'#btns #form\{.*?\}\n',u); assert m; u=u.replace(m.group(0),'''#btns #form{right:142px;bottom:180px;width:auto;min-width:112px;height:46px;border-radius:0;padding:0 22px;border:0;box-shadow:none;background:linear-gradient(90deg,var(--k) calc(var(--u,0)*1%),#2a2448 calc(var(--u,0)*1%));clip-path:polygon(13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%,0 50%)}#btns #form b{font:700 17px/1 Cairo,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 6px #000;white-space:nowrap}#btns #form::before{content:"";position:absolute;inset:3px;z-index:-1}#btns #form.rdy{animation:beat .6s infinite alternate;background:linear-gradient(90deg,color-mix(in srgb,var(--k) 78%,#fff) calc(var(--u,0)*1%),#4a3f78 calc(var(--u,0)*1%))}#btns #form.in{outline:0}
+#btns #ki{right:10px;bottom:174px;width:58px;height:58px;border-color:#ffb45c;background:radial-gradient(circle at 50% 26%,#7a4a24e6,#0f0d20ec 76%);display:none}.world #btns #ki{display:grid}#btns #ki.on{box-shadow:0 0 0 2px #fff,0 0 30px 8px #ffb45c;transform:none}
+#fms{position:fixed;right:14px;bottom:268px;z-index:5;display:flex;flex-direction:row-reverse;gap:8px;direction:rtl;pointer-events:none;transform:scale(var(--bs,1));transform-origin:100% 100%}#fms[hidden]{display:none}#fms button{pointer-events:auto;position:relative;width:104px;min-height:104px;padding:8px 6px 7px;display:grid;justify-items:center;align-content:start;gap:1px;border:1.5px solid color-mix(in srgb,var(--k) 70%,#000);background:linear-gradient(#14112af2,#0b0a19f2);clip-path:none;animation:fmin .22s cubic-bezier(.1,1.3,.3,1) both}@keyframes fmin{from{opacity:0;transform:translateY(26px)}}#fms i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 40% 34%,#fff,var(--k) 46%,color-mix(in srgb,var(--k) 40%,#000));box-shadow:0 0 14px var(--k)}#fms b{font:700 13.5px/1.35 Cairo,sans-serif;color:#fff;white-space:nowrap}#fms u{text-decoration:none;font:700 16px/1.1 Cairo,sans-serif;color:var(--k)}#fms small{font:500 10.5px/1.35 Cairo,sans-serif;color:#d9cfe8;text-align:center}#fms .on{border-color:#fff;box-shadow:0 0 18px var(--k)}#fms .no i,#fms .no b,#fms .no u{opacity:.42}
+.pow{display:block;font:700 13px/1.25 Cairo,sans-serif;font-style:normal;color:#ffd98a;text-shadow:0 1px 2px #000,0 0 6px #000;transition:color .2s}.pow:empty{display:none}.pow.up{color:#fff;text-shadow:0 0 12px #ffc44a,0 1px 2px #000}
+#nums .bn{color:#ff9a45;font-size:16px}
+.tag2{position:fixed;left:0;top:0;pointer-events:none;z-index:1}.tag2 b{position:absolute;bottom:9px;left:-80px;width:160px;text-align:center;font:700 14px/1.2 Cairo,sans-serif;color:var(--k);text-shadow:0 1px 2px #000,0 0 5px #000,0 0 5px #000}.tag2 i{position:absolute;left:-6px;bottom:0;border:6px solid #0000;border-top:7px solid var(--k);border-bottom:0;filter:drop-shadow(0 1px 1px #000)}
+#ask{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:6;display:flex;gap:10px;align-items:center;padding:12px 18px;background:#0b0a19f2;border:1.5px solid var(--gold);box-shadow:0 8px 40px #000a;white-space:nowrap}#ask[hidden]{display:none}#ask b{font:700 17px/1.2 Cairo,sans-serif;color:#ffe7b4;margin-left:8px}#ask button{min-height:46px;padding:0 20px;font:700 15px Cairo,sans-serif;border:1px solid var(--gold);background:#1b1738}#askY{background:linear-gradient(#ffeebb,#d6a04c)!important;color:#241804!important}
+.whoami{display:flex;gap:14px;align-items:center;padding:4px 2px 8px}.whoami input{width:190px;min-height:46px;padding:0 14px;font:700 16px Cairo,sans-serif;color:#fff;background:#0b0a19c9;border:1.5px solid var(--gold);text-align:right}.dots{display:flex;gap:9px;flex-wrap:wrap}.dots button{width:38px;height:38px;border-radius:50%;border:3px solid #0b0a19;background:radial-gradient(circle at 38% 32%,#fff8,var(--k) 45%);box-shadow:0 0 0 1.5px #e6bf7255}.dots button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 16px var(--k)}
+.md{width:100%;display:flex;gap:8px;margin-bottom:6px}.mine{display:flex;gap:14px;align-items:center;padding:8px 4px}.mine img{width:78px;height:78px;border-radius:50%;border:2px solid var(--gold)}.mine b{display:block;font:700 18px/1.4 Cairo,sans-serif;color:#ffe7b4}.mine span{font-size:14px;color:#d9cfe8}
+''')
+u=u.replace("#mate b{position:absolute;left:-70px;width:140px;bottom:9px;text-align:center;font-size:12.5px;color:#b8ffcb;","#mate b{position:absolute;left:-70px;width:140px;bottom:9px;text-align:center;font-size:13.5px;font-weight:700;color:var(--k,#b8ffcb);").replace("#mate u{display:block;height:100%;background:#5fe08a;","#mate u{display:block;height:100%;background:var(--k,#5fe08a);")
+open(U,'w').write(u)

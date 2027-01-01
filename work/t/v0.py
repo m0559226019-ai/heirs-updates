@@ -1,0 +1,11 @@
+from h import *
+G=Game(1200,540,lvl=0,save=PRO);ev=G.ev;D='G.rpg.dbg.';ev('G.lowres=1');ev('G.setLvl(0)')
+G.shot('home');G.world();G.step(1.2,30,False);G.shot('village')
+ev(f"{D}look(1.2,.12)");G.step(.4);G.shot('village2')
+ev(f"(()=>{{const q={D}camps.find(q=>q.r==='valley'&&q.ks.includes('hound')&&!q.beast);{D}save().lv=6;{D}put(q.x+5,q.z+5);{D}look(.8,.2)}})()")
+for i in range(8): G.step(.3,20);G.g.wait_for_timeout(60)
+G.shot('camp')
+ev(f"(()=>{{const h={D}hero(),m={D}mobs.filter(m=>m.st!=='die').sort((a,b)=>a.p.distanceTo(h.p)-b.p.distanceTo(h.p))[0];if(m){{h.p.set(m.p.x+2.0,m.p.y,m.p.z);{D}mobs.forEach(o=>o.hp=o.mx=4000);}}h.hp=100}})()")
+for k in range(3): ev("G.act('hit');G.btn.hit=false");G.step(.2,30)
+G.shot('combo');ev(f"{D}hero().maxForm=3;{D}hero().core=100;G.act('form')");G.step(1.9,30);G.shot('form');G.step(1.6,30);G.shot('form2')
+ev(f"{D}hero().en=100;G.act('beam')");G.step(1.1,30);G.shot('beam');G.sheet(cols=2,k=.8);print(G.err);G.end()

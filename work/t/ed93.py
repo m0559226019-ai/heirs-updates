@@ -1,0 +1,96 @@
+import sys; sys.path.insert(0,'/home/claude')
+from ed30 import E
+G='/home/claude/g9/'
+E(G+'rpg.js',[
+# talking: shots, who is who, people who join the talk
+("const talk = (lines, fn, n) => { busy = true;","""const dlg = { n: null, i: 0, k: '', w: '', a: V(), c: V(), t: 0, s: 1, cut: 0 }, HM = b2 => { const e = b2 && b2.matrixWorld.elements; return e ? e[13] + .10 : 0; };
+  // the shot for a line: both of them first, then over a shoulder or close, and never the same twice
+  const shotFor = w => { const star = w === 'star', me = w === 'me', same = dlg.w === w; dlg.k = star && wisp.on ? 'wi' : !dlg.i && dlg.n ? 'tw' : same ? (dlg.k === 'xc' ? 'cu' : 'xc') : dlg.n || ally ? (dlg.i % 2 ? 'ov' : 'cu') : 'cu'; dlg.w = w; dlg.i++; dlg.t = 0; dlg.cut = 1; dlg.me = me; };
+  const talkCam = dt => { const o = foc.me || foc.star ? hero : foc, z = o === hero ? dlg.n || ally : hero, q = dlg.k; dlg.t += dt; const u = Math.min(1, dlg.t / 5), hy = HM(o.m && (o.m.by || {}).head) || o.p.y + 1.6, dir = o.dir; let k = q, f = 38; for (let go = 0; go < 2; go++) {
+    if (k === 'wi') { const h = hero.dir; a.copy(wisp.p).addScaledVector(h, .92 - u * .08); a.x += h.z * .34; a.z -= h.x * .34; a.y = wisp.p.y + .02; c.copy(wisp.p); c.y -= .07; f = 36; }
+    else if (k === 'tw' && z) { const dx = z.p.x - o.p.x, dz = z.p.z - o.p.z, d = Math.hypot(dx, dz) || 1, m = (d * .9 + 1.75) * (1.05 - u * .09); c.set((o.p.x + z.p.x) / 2, (o.p.y + z.p.y) / 2 + 1.18, (o.p.z + z.p.z) / 2); a.set(c.x + dz / d * m * dlg.s, c.y + .34, c.z - dx / d * m * dlg.s); f = 42; }
+    else if (k === 'ov' && z) { const zy = HM(z.m && (z.m.by || {}).head) || z.p.y + 1.6, dx = o.p.x - z.p.x, dz = o.p.z - z.p.z, d = Math.hypot(dx, dz) || 1; a.set(z.p.x - dx / d * 1.0 + dz / d * .50 * dlg.s, zy + .10, z.p.z - dz / d * 1.0 - dx / d * .50 * dlg.s); c.set(o.p.x, hy - .10, o.p.z); a.lerp(c, u * .03); f = 35; }
+    else { const r = k === 'xc' ? .98 - u * .06 : 1.62 - u * .10, sd = (dlg.i % 3 ? 1 : -1) * (k === 'xc' ? .26 : .55); a.copy(o.p).addScaledVector(dir, r); a.x += dir.z * sd; a.z -= dir.x * sd; a.y = hy + .03; c.copy(o.p); c.y = hy - (k === 'xc' ? .06 : .13); f = 36; }
+    b.copy(a); push(b, .16); if (Math.hypot(b.x - a.x, b.z - a.z) < .1) break; if (k === 'tw' && !go) { dlg.s *= -1; continue; } if (k === 'cu') break; k = 'cu'; }
+    if (dlg.cut) { camP.copy(a); camL.copy(c); cam.fov = f; dlg.cut = 0; } else { const e = 1 - Math.exp(-6 * dt); camP.lerp(a, e); camL.lerp(c, e); } return f; };
+  const met = () => { if (!save.pm) { const l = new Set(); const add = x => { if (x[0] !== '?') l.add(x[0]); }; MAIN.slice(0, save.q).forEach(q => q.s.forEach(s => [...(s.d || []), ...(s.x || []), ...(s.pre || []), ...(s.post || []), ...(s.l || []).flat()].forEach(add))); save.pm = [...l]; } return save.pm; };
+  let mtT = 0; const meet = w => { if (!important(w) || met().includes(w)) return; save.pm.push(w); const l = label(w, save.q); if (!l) return; $('mtN').textContent = l[0]; $('mtS').textContent = l[1]; const e = $('meet'); e.style.setProperty('--k', l[2]); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(mtT); mtT = setTimeout(() => e.classList.remove('on'), 3400); if (dlg.k !== 'wi') dlg.k = 'cu'; };
+  const enact = (name, lines, fn, n) => { if (!name || !E.play || co) return talk(lines, fn, n); const then = PLAYS[name] && PLAYS[name].then; busy = true; E.play(name, then ? [] : lines, save.q).then(ok => { busy = false; wisp.snap(); snap(); E.world(); if (!ok || then) return talk(lines, fn, n); fn && fn(); }); };
+  const joiner = w => { const s = b.set(-hero.dir.z, 0, hero.dir.x), x = hero.p.x + s.x * 1.5 + hero.dir.x * .5, z = hero.p.z + s.z * 1.5 + hero.dir.z * .5; if (CH[w]) ally = E.spawn(w, 0, false); else { const N = makeNpc(w); G3.add(N.root); ally = { id: w, npc: N, m: { by: N.A.by, root: N.root }, p: V(), dir: V(), sc: (NPC[w] || {}).s || 1 }; N.root.scale.setScalar(ally.sc); } ally.id = w; ally.p.set(x, floor(x, z), z); ally.dir.copy(hero.dir).addScaledVector(s, -.7).normalize(); if (!ally.npc) Object.assign(ally, { world: true, gr: true }); }, noAlly = () => { if (!ally) return; if (ally.npc) { G3.remove(ally.npc.root); ally.npc.dispose(); } else E.drop(ally); ally = null; };
+  const talk = (lines, fn, n) => { if (!lines || !lines.length) return fn && fn(); busy = true; dlg.n = n || null; dlg.i = 0; dlg.w = ''; dlg.s = R() < .5 ? 1 : -1;"""),
+("E.talk(lines, () => { busy = false; foc = null; if (ally) { E.drop(ally); ally = null; } snap(); E.world(); fn && fn(); }, w => { if (w === 'me' || w === 'star') {","E.talk(lines, () => { busy = false; foc = null; dlg.n = null; wisp.talk(0); noAlly(); snap(); E.world(); fn && fn(); }, w => { wisp.talk(w === 'star' ? 1 : 0); if (['far', 'page', 'all', 'uns', 'mizan'].includes(w)) { foc = foc || n || { me: 1 }; shotFor(w); return meet(w); } if (w === 'me' || w === 'star') { setTimeout(() => meet(w), 0);"),
+("if (ally) ally.clip = 'rest2'; return; } hero.clip = 'rest2'; let q = npcs.find(o => o.id === w && o.m); if (!q && CH[w] && has(w)) { if (!ally || ally.id !== w) { if (ally) E.drop(ally); const s = b.set(-hero.dir.z, 0, hero.dir.x), x = hero.p.x + s.x * 1.7, z = hero.p.z + s.z * 1.7; ally = E.spawn(w, 0, false); ally.p.set(x, floor(x, z), z); ally.dir.copy(hero.dir); Object.assign(ally, { world: true, gr: true }); } q = ally; }",
+ "if (ally) ally.clip = 'rest2'; shotFor(w); return; } hero.clip = 'rest2'; let q = npcs.find(o => (o.id === w || o.d.ch === w) && o.m && Math.hypot(o.p.x - hero.p.x, o.p.z - hero.p.z) < 9); if (!q && (CH[w] ? has(w) : NPC[w] && has('n_' + w))) { if (!ally || ally.id !== w) { noAlly(); joiner(w); } q = ally; }"),
+("foc.sp = 1; for (const o of npcs) if (o !== foc) o.sp = 0; }); };","foc.sp = 1; for (const o of npcs) if (o !== foc) o.sp = 0; shotFor(w); meet(w); }); };"),
+("if (busy && foc) { e = 9; const o = foc.me || foc.star ? hero : foc, dir = o.dir; if (foc.star) { b.set(PL.heart.x - hero.p.x, 0, PL.heart.z - hero.p.z).normalize(); a.copy(hero.p).addScaledVector(b, -3.6); a.y += .9; c.copy(hero.p).addScaledVector(b, 20); c.y += 9.5; } else { const hb = o.m && (o.m.by || {}).head, hy = hb ? hb.matrixWorld.elements[13] + .10 : o.p.y + 1.6; a.copy(o.p).addScaledVector(dir, 1.75); a.x += dir.z * .55; a.z -= dir.x * .55; a.y = hy + .03; c.copy(o.p); c.y = hy - .13; fov = 38; } camP.lerp(a, 1 - Math.exp(-e * dt)); camL.lerp(c, 1 - Math.exp(-e * dt)); }","if (busy && foc) fov = talkCam(dt);"),
+# acted steps and words after a step
+("if (st && st.k === 'talk' && st.n === n.id) { mood = st.mu || null; return talk(st.d,","if (st && st.k === 'talk' && st.n === n.id) { mood = st.mu || null; return enact(st.play, st.d,"),
+("return st.d ? talk(st.d, () => adv(id)) : adv(id); }","return st.d ? enact(st.play, st.d, () => adv(id)) : adv(id); }"),
+("const adv = id => { const s = save.act[id], q = qOf(id); drops(id);","const adv = id => { { const st = cur(id); if (st && st.x && !busy && !advd) { advd = 1; return enact(st.k === 'talk' ? null : st.play, st.x, () => { adv(id); advd = 0; }); } } const s = save.act[id], q = qOf(id); drops(id);"),
+("const itG = new T.IcosahedronGeometry","let advd = 0; const itG = new T.IcosahedronGeometry"),
+# cards
+("const n = MAIN[save.q].a; setTimeout(() => chapter(n), 1400); }","const n = MAIN[save.q].a; setTimeout(() => chapEnd(ac, () => chapter(n)), 1400); } else setTimeout(() => qcard(), 2600);"),
+("save.q++; save.act.m = { s: 0, c: 0 }; if (save.q >= MAIN.length) { delete save.act.m;","save.q++; save.act.m = { s: 0, c: 0 }; if (save.q >= MAIN.length) { delete save.act.m; setTimeout(() => chapEnd(ac), 1400);"),
+("then: () => { banner(A.t, num); then && then(); }, p: V(), a0","then: () => { banner(A.t, num); setTimeout(() => qcard(1), 3300); then && then(); }, p: V(), a0"),
+("banner(A.t, num); return then && then(); } busy = true;","banner(A.t, num); setTimeout(() => qcard(1), 3300); return then && then(); } busy = true;"),
+("  let cine = null; const chapter =","""  // what to do now, and why: shown when a new quest begins
+  let qcT = 0; const qcard = first => { const q = MAIN[save.q]; if (!q || pro || !save.act.m) return; if (busy || foes || E.stage().on) { clearTimeout(qcT); qcT = setTimeout(() => qcard(first), 900); return; } $('qcK').textContent = first ? `هدف الفصل: ${ACTS[q.a].g || ACTS[q.a].t}` : 'مهمّةٌ جديدة'; $('qcT').textContent = q.t; $('qcS').textContent = q.y || ''; const e = $('qc'); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(qcT); qcT = setTimeout(() => e.classList.remove('on'), 5200 + (q.y || '').length * 42); sfx.page && sfx.page(); };
+  // a chapter closes with what we learned, and the question that opens the next
+  const chapEnd = (i, then) => { const A = ACTS[i], go = () => then && then(); if (!A || !(A.e || []).length || co) return go(); if (busy || foes || rm || E.stage().on) return void setTimeout(() => chapEnd(i, then), 800); busy = true; $('fiK').textContent = `انتهى الفصل ${i + 1}`; $('fiT').textContent = A.t; $('fiL').replaceChildren(...A.e.map(s => { const w = s.startsWith('? '), e = document.createElement(w ? 'b' : 'li'); e.textContent = w ? s.slice(2) : s; return e; })); E.open('fin'); sfx.shrine(); $('fiG').onclick = () => { sfx.ui(); busy = false; E.world(); go(); }; };
+  let cine = null; const chapter ="""),
+("if (tab === 'now') { const side","if (tab === 'now') { if (save.act.m && ACTS[qOf('m').a].g) { const g = document.createElement('p'); g.className = 'page goal'; g.textContent = `هدف الفصل: ${ACTS[qOf('m').a].g}`; l.push(g); } const side"),
+# the little star
+("const { scene, cam, fx, sfx, $ } = E;","const { scene, cam, fx, sfx, $ } = E; const wisp = makeWisp({ scene, fx }); let wgT = 0, wg = null;"),
+("  const frame = (dt, t, vd) => { deeds.show(dt, t);","""  const wispStep = dt => { const on = !pro && !cine && hero.id === 'shihab' && !E.stage().on && !dead && (save.q > 2 || save.q === 2 && save.act.m && save.act.m.s > 2) && !(co && !co.host); if (on !== wisp.on) wisp.show(on); if (!on) return; if ((wgT -= dt) < 0) { wgT = .4; const id = trackId(); wg = id ? goal(id) : null; } wisp.step(dt, hero, wg, { y: yaw, x: camP.x, z: camP.z, cx: camP.x, cz: camP.z }, busy, floor); };
+  const walk9 = (n, dt) => { const w = n.d.walk; if (!w || foc === n || busy && foc) return 0; if (n.wt === undefined) { n.wt = 3 + R() * 9; n.wi = 0; } if (n.wt > 0) { n.wt -= dt; return 0; } if (n.p.distanceToSquared(hero.p) < 7) return 0; const g = n.wi ? n.home : a.set(n.home.x + w[0], 0, n.home.z + w[1]), dx = g.x - n.p.x, dz = g.z - n.p.z, d = Math.hypot(dx, dz); n.wd = (n.wd || 0) + dt; if (d < .3 || n.wd > 22) { n.wi ^= 1; n.wt = 5 + R() * 11; n.wd = 0; return 0; } n.dir.lerp(b.set(dx / d, 0, dz / d), Math.min(1, dt * 5)).normalize(); n.p.addScaledVector(n.dir, dt * 1.15); push(n.p, .4); n.p.y = floor(n.p.x, n.p.z); n.m.root.position.copy(n.p); return 1.15; };
+  const frame = (dt, t, vd) => { wispStep(dt); deeds.show(dt, t);"""),
+("else { n.m.root.rotation.y = Math.atan2(n.dir.x, n.dir.z); n.m.anim(t, foc === n, dt); if (!busy && !n.d.board &&","else { const w9 = n.m.A ? walk9(n, dt) : 0; n.m.root.rotation.y = Math.atan2(n.dir.x, n.dir.z); n.m.anim(t, foc === n && !n.dim, dt, w9); if (n.m.A) { n.dim = lightless(n); n.m.A.ex = n.dim ? 'off' : null; n.m.A.mat.uniforms.bright.value += ((n.dim ? .52 : 1) - n.m.A.mat.uniforms.bright.value) * Math.min(1, dt * 2); } if (!busy && !n.d.board && !w9 && !n.dim && !n.d.walk &&"),
+("if (ally) E.show(ally, dt);","if (ally) { if (ally.npc) { ally.npc.root.position.copy(ally.p); ally.npc.root.rotation.y = Math.atan2(ally.dir.x, ally.dir.z); ally.npc.anim(t, foc === ally, dt); } else E.show(ally, dt); }"),
+("on = d < 95 && !n.hide &&","on = d < 95 && !(n.hide = n.d.when ? !(save.q >= n.d.when[0] && save.q < (n.d.when[1] || 1e9) || n.d.when[2] && save.q >= n.d.when[2]) : false) &&"),
+("md = n.d.ch || (n.d.board ? null : 'n_' + n.id);","md = n.d.ch || (n.d.board ? null : 'n_' + (n.d.md || n.id));"),
+("n.d.board ? makeBoard() : makeNpc(n.id);","n.d.board ? makeBoard() : makeNpc(n.d.md || n.id);"),
+("if (!d.mv) solid(x, z, .45, 2);","if (!d.mv && !d.walk && !d.when) solid(x, z, .45, 2);"),
+("$('qt').onclick = () => { if (!busy && !pro) openLog('now');","$('qc').onclick = () => $('qc').classList.remove('on'); $('qt').onclick = () => { if (!busy && !pro && wg && wisp.on && !rm) { if (wisp.lead(wg)) { sfx.tone && sfx.tone(2); return; } } if (!busy && !pro) openLog('now');"),
+])
+s=open(G+'rpg.js',encoding='utf8').read()
+# people whose light is taken
+s=s.replace("  const walk9 =","  const lightless = n => { const d = n.d.dark; return !!d && save.q >= d[0] && save.q < d[1] || !!(d && d[2]) && save.q >= d[2] && save.q < d[3]; };\n  const walk9 =",1)
+i=s.index("import "); s=s[:i]+"import { makeWisp } from './wisp.js';\nimport { label, important } from './who.js';\nimport { PLAYS } from './plays.js';\n"+s[i:]
+open(G+'rpg.js','w',encoding='utf8').write(s)
+# ---- the prologue follows the night
+E(G+'rpg.js',[
+("['omran', 'نيزك! سقط نيزكٌ خلف الساقية! وثمّة أشياء تخرج منه!'], ['me', 'خذ هند والناس وادخلوا البيوت. سأتولّى أمرهم.'], ['omran', 'وحدك؟!'], ['me', 'لا. في صدري من لا يكفّ عن الكلام.']","['omran', 'نيزك! سقط نيزكٌ خلف الساقية! وهناك أشياء تخرج منه!'], ['me', 'خذ هندًا وأباها، وأدخل الناس بيوتهم. سأوقفها.'], ['omran', 'وحدك؟! أنت لم تقاتل من قبل!'], ['me', 'لا يوجد غيري يا عمّ عمران. أسرع!']"),
+("['omran', 'شهاب! النيزك… النيزك ينهض!'], ['me', 'النيازك لا تنهض يا عمران.'], ['omran', 'قل ذلك له هو!']","['omran', 'شهاب! النيزك... النيزك ينهض!'], ['me', 'النيازك لا تنهض يا عمّ عمران.'], ['omran', 'قل ذلك له هو!']"),
+("['star', 'شهاب.'], ['me', 'ليس الآن! ألا ترى هذا؟'], ['star', 'أراه. افتح الباب.'], ['me', 'أيّ باب؟!'], ['star', 'الشرخ الذي في صدرك… ليس كسرًا. إنّه باب.'], ['star', 'لا أملك إلّا نبضةً واحدة. بعدها سننطفئ معًا. اقترب منه جيّدًا.']","['star', 'شهاب... اسمعني.'], ['me', 'من يتكلّم؟!'], ['star', 'لا وقت للأسئلة. ضع يدك على الشرخ الذي في صدرك.'], ['star', 'سأعطيك كلّ قوّتي، مرّةً واحدة فقط. اقترب من الوحش، ثمّ اضرب!']"),
+("['me', 'هل… هل انتصرنا؟'], ['star', 'انتصرنا. لكنّنا أحرقنا كلّ ما معنا. ستبدأ من الغبار يا شهاب.'], ['me', 'من الغبار؟ لستُ…']","['me', 'سقط... لقد سقط! من أنت؟'], ['star', 'لا... أعرف... أنا متعب...'], ['me', 'انتظر! لا تذهب! ... رأسي يدور...']"),
+])
+# ---- story.js: new people
+s=open(G+'story.js',encoding='utf8').read(); i=s.index("  hind:") if "  hind:" in s else s.index("hind: {")
+new="""salem: { n: 'سالم', at: 'nag3', o: [11.4, -4.2], when: [0], dark: [0, 78], s: 1.02, say: 'كلّ يومٍ أستيقظ قبل هند. لن تفوتني صباح الخير منها مرّةً أخرى.' },
+  nour: { n: 'نور', at: 'nag3', o: [.4, 13.2], when: [93, 155, 183], s: .80, say: 'كنتُ أرى بيوتكم من فوق نقاطًا صغيرة. لم أكن أعرف أنّ رائحتها خبز.' },
+  v1: { n: 'فلّاح', md: 'vm1', at: 'nag3', o: [-15, 9], walk: [9, 3], s: 1.02, say: 'الأرض عطشى. لولا الساقية لمات الزرع كلّه.' },
+  v2: { n: 'خبّازة', md: 'vw1', at: 'nag3', o: [13, 11], walk: [-7, 4], s: .98, say: 'تقول الجدّة زهرة إنّ العجين يعرف من يحبّه.' },
+  v3: { n: 'امرأةٌ منطفئة', md: 'vw2', at: 'nag3', o: [-13, -4], when: [0, 93], dark: [0, 93], s: .97, say: '...' },
+  v4: { n: 'شيخٌ منطفئ', md: 'vm2', at: 'nag3', o: [16, 3], when: [0, 93], dark: [0, 93], s: 1, say: '...' },
+  v5: { n: 'راعي الجِمال', md: 'vm1', at: 'caravan', o: [13, 9], walk: [-6, 6], s: 1.03, say: 'عنتر عضّني أمس. واليوم عضّني ثانيةً، ثمّ نام على كتفي.' },
+  v6: { n: 'بائعة تمر', md: 'vw1', at: 'caravan', o: [-13, -3], s: .98, say: 'التمر يعيد قوّتك. خذ معك دائمًا أكثر ممّا تظنّ أنّك تحتاج.' },
+  v7: { n: 'صيّاد', md: 'vm2', at: 'port', o: [-14, 10], s: 1.02, say: 'البحر لا يكذب. إن سكت فخف.' },
+  v8: { n: 'فتاة الميناء', md: 'vw2', at: 'port', o: [13, 1], walk: [-5, 7], s: .97, say: 'في الليل نعدّ أضواء المنارة قبل أن ننام.' },
+  v9: { n: 'حارسٌ شابّ', md: 'vm1', at: 'camp', o: [12, -3], walk: [-4, 8], s: 1.03, say: 'غريب يقول: من يجلس في نوبته لا يستحقّ العشاء. وأنا جائع!' },
+  v10: { n: 'طبّاخة المخيّم', md: 'vw1', at: 'camp', o: [-13, 5], s: .98, say: 'نترك صحنًا زائدًا كلّ ليلة. لا أحد يسأل لمن.' },
+  v11: { n: 'راهبٌ عجوز', md: 'vm2', at: 'abbey', o: [12, 9], walk: [-6, 5], s: .98, say: '...' },
+  """
+s=s[:i]+new+s[i:]; open(G+'story.js','w',encoding='utf8').write(s)
+E('/home/claude/index9.src.html',[
+('<b id="tw"></b><p id="tt">','<div id="twr"><b id="tw"></b><span id="tr"></span></div><p id="tt">'),
+('<div id="film" hidden>','<div id="meet"><b id="mtN"></b><span id="mtS"></span></div><button id="qc"><small id="qcK"></small><b id="qcT"></b><span id="qcS"></span></button><div class="scr" id="fin" hidden><div class="fi"><small id="fiK"></small><h2 id="fiT"></h2><h3>ما عرفناه</h3><ul id="fiL"></ul><button class="main" id="fiG">تابع الحكاية</button></div></div><div id="film" hidden>'),
+])
+c=open('/home/claude/ui9.css').read()
+c+="""
+#twr{grid-column:1/-1;display:flex;gap:12px;align-items:baseline}#tr{font:600 13px/1.2 Cairo,sans-serif;color:#d8cfe8;opacity:.85}
+#meet{position:fixed;left:6%;bottom:46%;z-index:6;opacity:0;text-align:left;padding:4px 70px 10px 24px;pointer-events:none;background:linear-gradient(to right,color-mix(in srgb,var(--k,#f80) 60%,#0b0a19),#0000);border-left:4px solid var(--k,#f80);transform:translateX(-50px)}#meet.on{animation:mtin 3.4s cubic-bezier(.1,1.1,.3,1) forwards}@keyframes mtin{0%{opacity:0;transform:translateX(-50px)}12%{opacity:1;transform:none}86%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-20px)}}#meet b{display:block;font:700 clamp(36px,calc(var(--h,400px)*.15),84px)/1.3 var(--T);text-shadow:0 3px 3px #000a}#meet span{font:600 clamp(15px,calc(var(--h,400px)*.042),22px)/1.2 Cairo,sans-serif;text-shadow:0 1px 4px #000}
+#qc{position:fixed;left:50%;top:10px;z-index:3;width:min(520px,52vw);transform:translate(-50%,-140%);opacity:0;pointer-events:none;text-align:center;padding:8px 26px 11px;border:0;color:#fff6e0;background:radial-gradient(ellipse at 50% 0,#1d1842f2,#0c0a1ce8 62%,#0c0a1c00 100%);border-top:2px solid #ffd98a;transition:transform .5s cubic-bezier(.1,1.1,.3,1),opacity .4s}#qc.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}#qc small{display:block;font:700 12.5px/1.4 Cairo,sans-serif;color:#9fe8ff}#qc b{display:block;font:700 22px/1.35 Cairo,sans-serif;color:#ffe0a0}#qc span{display:block;font:600 14.5px/1.55 Cairo,sans-serif}
+#fin{background:radial-gradient(circle at 50% 40%,#1b1642ee,#070612f8);display:grid;place-items:center}#fin[hidden]{display:none}.fi{width:min(620px,84vw);text-align:right}.fi small{display:block;text-align:center;font:700 14px Cairo,sans-serif;color:#9fe8ff}.fi h2{text-align:center;margin:0 0 6px;font:700 clamp(26px,calc(var(--h,400px)*.10),46px)/1.3 var(--T);color:#ffe6ac}.fi h3{margin:0 0 2px;font-size:15px;color:#ffd35c}#fiL{margin:0 0 12px;padding:0 20px 0 0;font:600 clamp(14.5px,calc(var(--h,400px)*.043),19px)/1.7 Cairo,sans-serif}#fiL b{display:block;list-style:none;margin:8px -20px 0 0;text-align:center;color:#9fe8ff;font-weight:700}.fi .main{display:block;margin:0 auto}
+.page.goal{color:#9fe8ff;font-weight:700;margin:0 0 4px}.short #qc b{font-size:18px}.short #qc span{font-size:12.5px;line-height:1.45}.short .fi h2{font-size:24px}.short #fiL{font-size:13.5px;line-height:1.55;margin-bottom:6px}
+"""
+open('/home/claude/ui9.css','w').write(c)

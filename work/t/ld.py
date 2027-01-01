@@ -1,0 +1,2 @@
+from h import *
+G=Game(1200,540,lvl=1,save=PRO);G.g.evaluate("document.getElementById('load').hidden=false");G.g.wait_for_timeout(900);G.g.screenshot(path='/tmp/ld.png');G.g.evaluate("document.getElementById('load').hidden=true");G.step(3);G.shot('home');print(G.err);a=cv2.imread('/tmp/ld.png');b=cv2.imread(G.names[-1]);p=cv2.imread('/tmp/ip.png');p=cv2.copyMakeBorder(p,0,0,0,1200-p.shape[1],cv2.BORDER_CONSTANT);cv2.imwrite('/home/claude/c1.png',cv2.vconcat([a,b,p]));G.end()

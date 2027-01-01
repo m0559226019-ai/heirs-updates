@@ -1,0 +1,5 @@
+from h import *
+D='G.rpg.dbg.';S=json.loads(PRO);S.update(q=200,act={},lv=66,rk=7,form=4,wk=0,ka=1,wb=['kirin'],up=dict(a=20,h=16,e=12,s=12))
+G=Game(780,360,lvl=3,save=json.dumps(S),init="localStorage.setItem('hm_arc','1')");ev=G.ev;G.world();G.step(1,20);ev(f"{D}put(-150,60);{D}clearMobs();{D}hero().core=100");G.step(6,10)
+s=lambda t:print(t,ev(f"[{D}hero().st,{D}hero().form,document.getElementById('film').hidden,document.body.className,document.getElementById('ctl').hidden]"))
+ev("document.getElementById('wak').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));document.getElementById('wak').dispatchEvent(new PointerEvent('pointerup',{bubbles:true}))");G.step(.2,20);s('chooser');ev("document.querySelectorAll('#fms button')[2].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))");G.step(.6,20);s('scene');G.shot('a');G.g.mouse.click(*(lambda b:(b['x']+20,b['y']+20))(G.g.query_selector('#skip').bounding_box()));G.step(.4,20);s('skipped');G.shot('b');print(G.err);G.sheet(cols=2);G.end()

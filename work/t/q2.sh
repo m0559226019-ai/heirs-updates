@@ -1,0 +1,1 @@
+for r in "0 40" "40 80" "80 120" "120 155" "155 190" "190 225" "225 255" "255 285" "285 315" "315 345" "345 373"; do timeout 290 python3 talks.py $r 2>&1 | grep -v "^404"|cut -c1-300|tail -12 >> /tmp/qt.txt; done; echo DONE >> /tmp/qt.txt

@@ -1,0 +1,11 @@
+async (FPS)=>{const D=G.rpg.dbg,{colls,landY,LIM}=await import('./land.js'),T=await import('three');const h=D.hero(),w=D.wing,dt=1/FPS;for(const q of D.camps)q.t=1e15;D.clearMobs();
+let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const o={runs:0,sec:0,drop:0,offs:[],turn:0,yj:0,under:0,slow:0,camj:0,camin:0,camg:0,wait:0,avgS:0,hits:0};const ex=[],TR=[];const cp=new T.Vector3(),pr=new T.Vector3(),pv=new T.Vector3();
+for(let r=0;r<36;r++){const lvl=[1.5,4,10][r%3],x0=(R()-.5)*1000,z0=(R()-.5)*1000,an=R()*6.283,bst=r%2===0;D.put(x0,z0);for(let i=0;i<6;i++)G.once(dt,false);h.p.y=Math.max(0,landY(h.p.x,h.p.z))+lvl+1;w.start(h,false,'#fff');h.gr=false;h.v.y=0;w.lift=0;w.vy=0;D.look(an,.25);G.mv.x=0;G.mv.y=-1;let n=0,ly=h.p.y,lx=h.p.x,lz=h.p.z,ld=null,low=0,lc=null,lcv=null;o.runs++;
+for(let i=0;i<FPS*12;i++){D.mo.bst=bst;D.hero().hp=100;TR.push([h.p.x,h.p.y,h.p.z,landY(h.p.x,h.p.z),w.vy,w.S,w.d.x,w.d.z].map(v=>+v.toFixed(1)).join(','),D.mo.aimY,D.stam()|0,h.st);if(TR.length>24)TR.splice(0,4);const S0=w.S,vx=h.v.x,vz=h.v.z,wd=w.d.x*1,wz=w.d.z*1;G.once(dt,false);if(G.mode()!=='world'){o.wait++;break}
+if(!w.on){o.drop++;ex.push(['tr',TR.join(' ; ')]);ex.push(['off',r,i,h.st,h.p.x|0,h.p.z|0,+(ly-landY(lx,lz)).toFixed(1)]);break}
+const mx=h.p.x-lx,mz=h.p.z-lz,off=Math.hypot(mx-h.v.x*dt,mz-h.v.z*dt),y=h.p.y-ly;if(i>8){if(off>.05){o.hits++;if(ex.length<40&&off>.3)ex.push(['push',r,i,+off.toFixed(2),h.p.x|0,h.p.z|0,+(h.p.y-landY(h.p.x,h.p.z)).toFixed(1)])}
+const jd=w.d.x*wd+w.d.z*wz;if(jd<.9)o.turn++;if(Math.abs(y-h.v.y*dt)>.12){o.yj++}if(S0>9&&w.S<S0*.8)o.slow++;
+const c=G.cam.position;pr.copy(c).sub(h.p);if(lc){const j=pr.distanceTo(pv);if(j>.45)o.camj++;if(pr.length()<3.6){o.camin++;if(o.camin%12===1)ex.push(['cam',r,i,h.p.x|0,h.p.z|0,pr.length().toFixed(1),(h.p.y-landY(h.p.x,h.p.z)).toFixed(1),(c.y-landY(c.x,c.z)).toFixed(1)])}if(j>.45)ex.push(['cj',r,i,h.p.x|0,h.p.z|0,j.toFixed(2)]);}lc=1;pv.copy(pr);if(c.y<landY(c.x,c.z)+.3)o.camg++;}
+o.sec+=dt;o.avgS+=w.S*dt;lx=h.p.x;ly=h.p.y;lz=h.p.z;if(Math.abs(lx)>LIM-6||Math.abs(lz)>LIM-6)break;}w.stop();}
+G.mv.y=0;o.avgS/=o.sec;return JSON.stringify(o)+'\n'+ex.map(e=>e.join(' ')).join('\n')}

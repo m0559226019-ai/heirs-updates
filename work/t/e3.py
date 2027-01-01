@@ -1,0 +1,5 @@
+from h import *
+G=Game(900,405,lvl=1,save=PRO);ev=G.ev;ev('G.lowres=1');ev('G.setLvl(1)');G.g.on('console',lambda m:print('MSG',m.type,m.text[:500]))
+print(ev("""()=>{const gl=G.rn.getContext(),o=[];while(gl.getError());const names=['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','bufferSubData','texImage2D','texSubImage2D','texSubImage3D','texImage3D','texStorage2D','texStorage3D','compressedTexSubImage3D','compressedTexImage2D','compressedTexSubImage2D','compressedTexImage3D','bindFramebuffer','clear','viewport','uniform1i','uniform4fv','uniform3fv','uniformMatrix4fv'];const sv={};let seen={};for(const n of names){sv[n]=gl[n];gl[n]=function(...a){const r=sv[n].apply(gl,a);const e=gl.getError();if(e&&!seen[n+e]){seen[n+e]=1;const p=gl.getParameter(gl.CURRENT_PROGRAM);o.push(n+' '+e+' '+a.slice(0,8).map(x=>typeof x==='object'?'[]':x).join(',')+' prog '+(p?gl.getShaderSource(gl.getAttachedShaders(p)[1]).slice(-160):''));}return r}}
+ G.once(1/60,true);for(const n of names)gl[n]=sv[n];return o}"""))
+G.shot('a');G.sheet(cols=1);print(G.err);G.end()

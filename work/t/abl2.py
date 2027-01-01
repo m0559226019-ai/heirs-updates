@@ -1,0 +1,11 @@
+from h import *
+G=Game(900,420,lvl=1,save=PRO);ev=G.ev;D='G.rpg.dbg.';ev('G.lowres=1');G.world();G.step(.8,30);ev('G.setLvl(1)')
+ev("""()=>{window.MS=(n=3)=>{const gl=G.rn.getContext(),p=new Uint8Array(4),o=[];for(let i=0;i<n;i++){const t=performance.now();G.comp.render();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);o.push(performance.now()-t)}o.sort((a,b)=>a-b);return o[n>>1]|0}}""")
+x,z,y,p,h=(40,-70,2.2,.02,8);ev(f"({D}save().hr={h},{D}put({x},{z}),{D}look({y},{p}))");G.step(1.2,20);G.step(.2,20,True)
+print('all',ev('MS()'))
+print(ev("""()=>{const o=[];G.scene.traverse(m=>{if(m.isInstancedMesh&&m.visible&&m.count&&m.material.fragmentShader&&m.material.fragmentShader.includes('va+vh'))o.push([m.count,m.geometry.index.count/3,m.geometry.attributes.position.count])});let t=0;for(const q of o)t+=q[0]*q[1];return [t,o]}"""))
+print('no aniso',ev("""()=>{let t=null;G.scene.traverse(m=>{const u=m.material&&m.material.uniforms;if(m.material&&m.material.fragmentShader&&m.material.fragmentShader.includes('va+vh'))t=u.map.value});const a=t.anisotropy;t.anisotropy=1;const gl=G.rn.getContext();t.needsUpdate=true;return [a,MS()]}"""))
+print('flat fragment',ev("""()=>{G.scene.traverse(m=>{if(m.material&&m.material.fragmentShader&&m.material.fragmentShader.includes('va+vh')&&!m.material.done){m.material.done=1;m.material.fragmentShader='uniform sampler2D map;varying vec2 u;void main(){if(texture2D(map,u).a<.42)discard;gl_FragColor=vec4(.1,.3,.1,1.);}';m.material.needsUpdate=true}});MS();return MS()}"""))
+print('no discard',ev("""()=>{G.scene.traverse(m=>{if(m.material&&m.material.done){m.material.fragmentShader='void main(){gl_FragColor=vec4(.1,.3,.1,1.);}';m.material.needsUpdate=true}});MS();return MS()}"""))
+print('flat vertex',ev("""()=>{G.scene.traverse(m=>{if(m.material&&m.material.done){m.material.vertexShader='void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.);}';m.material.needsUpdate=true}});MS();return MS()}"""))
+G.end()

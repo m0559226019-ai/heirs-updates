@@ -1,0 +1,4 @@
+lv 0.2 {"fights":5,"win":1,"sec":296,"trade":3,"cut":0,"strings":90,"best":7,"tp":9,"hitsB":138,"hitsP":236,"why":{"atk+/hurt/was atk":3},"perString":"2.6"}
+lv 0.6 {"fights":5,"win":0,"sec":271,"trade":9,"cut":0,"strings":78,"best":6,"tp":7,"hitsB":150,"hitsP":190,"why":{"shot/hurt/was shot":3,"atk+/hurt/was atk":6},"perString":"2.4"}
+lv 1 {"fights":5,"win":0,"sec":227,"trade":15,"cut":0,"strings":64,"best":6,"tp":6,"hitsB":123,"hitsP":145,"why":{"shot/hurt/was shot":3,"atk+/hurt/was atk":12},"perString":"2.3"}
+[]

@@ -1,0 +1,12 @@
+from h import *
+G=Game(960,440,lvl=1,save=PRO);ev=G.ev;D='G.rpg.dbg.';print('menu',G.mem())
+G.world();G.step(1,30);print('world',G.mem())
+for i in range(3): G.step(3,30,False);ev('G.once(.016,true)')
+print('world 9s',G.mem())
+ev(f"(()=>{{const h={D}hero();h.maxForm=3;h.core=100;h.ul=100}})()")
+ev("G.act('form')");G.step(.3,30,True);print('wake start',G.mem())
+for i in range(6): G.step(1,30,False);ev('G.once(.016,true)')
+print('wake end',G.mem(),ev("!!G.stage().on"))
+G.step(1,30);ev("G.act('ult')");G.step(.3,30,True);print('ult start',G.mem(),ev("!!G.stage().on"))
+for i in range(8): G.step(1,30,False);ev('G.once(.016,true)')
+print('ult end',G.mem(),ev("!!G.stage().on"));print(G.err);G.end()

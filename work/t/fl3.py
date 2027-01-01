@@ -1,0 +1,15 @@
+from h import *
+S=json.loads(PRO);S.update(q=100,act={},lv=60,rk=6,form=0,fl=1,wk=0,nf=0,ka=1)
+G=Game(844,390,lvl=2,save=json.dumps(S));G.g.set_default_timeout(0);G.world();G.step(1,30)
+G.ev("(()=>{const D=G.rpg.dbg;for(const q of D.camps)q.t=1e15;D.clearMobs()})()")
+G.g.add_style_tag(content='#hud,#ui,#note,#nt,#sn,.note,#qs,#banner,#sys{display:none!important}')
+def run(name,mvx=0,mvy=0,bst=False,up=False,dn=False,secs=2.2,pitch=.22):
+    G.ev("window.FC=null;G.mv.x=0;G.mv.y=0;G.btn.chg=false;G.btn.grd=false")
+    G.ev(f"(()=>{{const D=G.rpg.dbg,h=D.hero(),w=D.wing;w.stop();D.put(40,-60);for(let i=0;i<5;i++)G.once(.033,false);h.p.y+=16;w.start(h,false,'#b9a2ff');h.gr=false;w.lift=0;D.look(.4,{pitch});G.mv.y={mvy};G.mv.x={mvx};G.btn.chg={str(up).lower()};G.btn.grd={str(dn).lower()};for(let i=0;i<{int(secs*30)};i++){{D.mo.bst={str(bst).lower()};G.once(.033,false)}}}})()")
+    G.shot(name+'_game')
+    q=G.ev("(()=>{const h=G.rpg.dbg.hero(),d=G.rpg.dbg.wing.d;return [h.p.x,h.p.y,h.p.z,d.x,d.z,h.clip,G.rpg.dbg.wing.S]})()")
+    x,y,z,dx,dz,clip,sp=q;print(name,clip,round(sp,1),round(y,1))
+    G.ev(f"window.FC=[{x+(-dz)*5-dx*1.5},{y+2.2},{z+(dx)*5-dz*1.5},{x},{y+1},{z},42]");G.shot(name+'_side')
+run('cruise',mvy=-1)
+run('rush',mvy=-1,bst=True,secs=1.6)
+G.sheet('/home/claude/work/t/fl.png',2,.6);print(G.err);G.end()

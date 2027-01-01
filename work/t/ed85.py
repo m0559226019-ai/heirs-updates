@@ -1,0 +1,23 @@
+from ed30 import E
+E('g3/hand.js',[
+("«شحن» fills the core while held, and one touch wakes the body.","«شحن» does nothing but fill the core while it is held; waking has its own button on the other side, which sleeps while he charges."),
+("S = $('skl'), C = $('cor'), M = $('wt')","S = $('skl'), C = $('cor'), K = $('wak'), M = $('wt')"),
+("""  // the core
+  const tapC = () => { const f = hero(), l = list(); if (!l || l.length < 2) return say('اضغط مطوّلًا لتشحن'); const up""","""  // the core: charging only. Waking is a separate button, deaf while he charges and for a moment after
+  let on = false, off = -1e9; const wakeT = () => { const f = hero(), l = list(); if (!l || l.length < 2 || on || performance.now() - off < 450) return; ui(); const up"""),
+("say(`النواة ${Math.floor(f.core)}%. اضغط مطوّلًا حتّى تبلغ ${l[1].need}% ثمّ المس لتتحوّل`)","say(`النواة ${Math.floor(f.core)}%. اشحن حتّى تبلغ ${l[1].need}% ثمّ اضغط «تحوّل»`)"),
+("""  { let id = null, tm = 0, on = false, px = 0""","""  K.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); K.classList.add('on'); }); for (const u of ['pointerup', 'pointercancel', 'pointerleave']) K.addEventListener(u, e => { const w = K.classList.contains('on'); K.classList.remove('on'); if (w && u === 'pointerup') wakeT(); });
+  { let id = null, px = 0"""),
+("C.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => { if (id === null) return; on = true; strip(false); charge(true); }, 170); });","C.classList.add('on'); K.classList.add('nap'); on = true; strip(false); charge(true); });"),
+("id = null; clearTimeout(tm); C.classList.remove('on'); if (on) { on = false; charge(false); } else if (u === 'pointerup') tapC(); }); }","id = null; C.classList.remove('on'); K.classList.remove('nap'); on = false; off = performance.now(); charge(false); }); }"),
+("C.hidden = kiOff && !wake; const t = !wake ? 'شحن' : f.form ? 'الهيئة' : rise ? 'تحوَّل' : 'شحن'; if ($('corT').textContent !== t) $('corT').textContent = t; C.classList.toggle('rdy', rise && !f.form); C.classList.toggle('in', !!f.form); C.style.setProperty('--k', wake ? (f.d.forms[Math.min(f.maxForm, Math.max(1, f.form))] || f.d.forms[0]).c : '#ffb45c'); }","C.hidden = kiOff && !wake; K.hidden = !wake; const t = f.form ? 'الهيئة' : 'تحوّل', kc = wake ? (f.d.forms[Math.min(f.maxForm, Math.max(1, f.form))] || f.d.forms[0]).c : '#ffb45c'; if ($('wakT').textContent !== t) $('wakT').textContent = t; K.classList.toggle('rdy', rise && !f.form); K.classList.toggle('in', !!f.form); K.style.setProperty('--k', kc); C.classList.toggle('in', !!f.form); C.style.setProperty('--k', kc); }"),
+("return { \n" if False else "    get fan() { return fan; }, close() {","    get fan() { return fan; }, close() { if (on) { on = false; off = performance.now(); C.classList.remove('on'); K.classList.remove('nap'); }"),
+])
+E('g3/grow.js',[("اضغط «شحن» مطوّلًا حتّى يصير الزرّ «تحوَّل»، ثمّ المسه.","اضغط «شحن» مطوّلًا حتّى يضيء زرّ «تحوّل» قرب العصا، ثمّ اضغطه.")])
+E('g3/rpg.js',[("«شحن» مطوّلًا يملأ النواة، ولمسةٌ منه تحوّلك.","«شحن» مطوّلًا يملأ النواة، وزرّ «تحوّل» قرب العصا يوقظها.")])
+E('index.src.html',[('<button id="run" aria-label="جري"','<button id="wak" hidden aria-label="تحوّل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l1.900 5.600 5.600-1.900-2.800 5.100 4.800 2.900-5.700 1.100.6 5.900L12 17l-4.400 4.200.6-5.900-5.700-1.100 4.800-2.900-2.800-5.100 5.600 1.900z"/></svg><span id="wakT">تحوّل</span></button><button id="run" aria-label="جري"')])
+E('ui.css',[(".world #run{display:grid}","""#wak{display:none;position:fixed;left:158px;bottom:143px;width:54px;height:54px;border-radius:50%;place-content:center;justify-items:center;touch-action:none;border:1.5px solid var(--k,#59f0dc);background:radial-gradient(circle at 50% 26%,#3b3268d0,#0f0d20e0 74%);opacity:var(--op,.9);padding:0}.few #wak:not([hidden]){display:grid}
+#wak svg{width:24px;height:24px;fill:none;stroke:var(--k,#59f0dc);stroke-width:1.7;stroke-linejoin:round}#wak span{font:700 10.5px/1 Cairo,sans-serif;color:#f0e2c0}#wak.on{transform:scale(1.08);filter:brightness(1.4)}#wak.nap{opacity:.28}
+#wak.rdy{border-color:#fff;background:radial-gradient(circle at 50% 26%,color-mix(in srgb,var(--k) 78%,#fff),color-mix(in srgb,var(--k) 50%,#0b0a19) 78%);box-shadow:0 0 20px 4px var(--k);animation:beat .7s infinite alternate}#wak.rdy svg{stroke:#fff;fill:#ffffff40}#wak.rdy span,#wak.in span{color:#fff}#wak.in{background:radial-gradient(circle at 50% 26%,color-mix(in srgb,var(--k) 60%,#1a1636),#0b0a19 82%);box-shadow:0 0 12px var(--k)}
+.world #run{display:grid}"""),
+("#btns #cor.rdy{box-shadow:0 0 0 2px #fff,0 0 24px 5px var(--k);animation:beat .7s infinite alternate}","")])

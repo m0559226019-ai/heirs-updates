@@ -1,0 +1,28 @@
+from ed4 import ed
+P='/home/claude/g3/rpg.js'
+ed(P,[
+("import { RANKS, FORM_AT, LADDER, LAD, HONE, degree, rankOf, icon, TRIALS } from './grow.js';",
+ "import { RANKS, FORM_AT, LADDER, LAD, HONE, degree, rankOf, icon, TRIALS } from './grow.js';\nimport { MAXLV, toNext, hpMax, atk, mobHp, mobDm, bossHp, gapOut, gapIn, mobXp, questXp, setHard, UPS, upCost, upCap } from './bal.js';\nimport { makeFly } from './fly.js';"),
+("const toNext = l => 70 + l * 55, hpMax = s => (90 + s.lv * 22 + s.up.h * 38) * (1 + (s.rk || 0) * .08), atk = s => (6.5 + s.lv * 3.2 + s.up.a * 5) * (1 + (s.rk || 0) * .10) * (1 + s.st.length * .006), mobHp = l => 38 + l * 25, mobDm = l => 9 + l * 2.7, floor =",
+ "// marks a strong monster can carry, and the other blows each kind learns as the land grows harder\nconst MODS = { swift: { n: 'خاطف', c: '#ffe45a' }, plate: { n: 'مدرّع', c: '#9fc4ff' }, burst: { n: 'متفجّر', c: '#ff7a3c' }, leech: { n: 'مصّاص', c: '#d08aff' } }, MODK = Object.keys(MODS);\nconst ALT = { shard: [['leap', 6]], hound: [['charge', 16]], scorp: [['volley', 9]], golem: [['quake', 10], ['charge', 26]], lamp: [['volley', 12], ['rain', 20]], rust: [['charge', 18], ['leap', 30]], moth: [['rain', 20]], shade: [['volley', 25], ['rain', 34]] }, POISE = { shard: 5, hound: 5, lamp: 4, moth: 4, shade: 4, scorp: 4, rust: 3, golem: 1 };\nconst floor ="),
+# spawning: level follows the land and the story; strong ones carry a mark
+("lv = cp.lv + (big || cp.tmp ? 0 : late()), hp = (co && co.host && co.mate ? big ? 1.8 : 1.5 : 1) * mobHp(lv) * d.hp * (big ? 15 : el ? 2.4 : 1);",
+ "lv = big || cp.tmp ? cp.lv : wild(cp), md = el && lv > 3 ? cp.mod || MODK[(cp.x * 7 + cp.z * 3 + i & 1023) % 4] : null, hp = (co && co.host && co.mate ? big ? 1.8 : 1.5 : 1) * (big ? bossHp(lv) : mobHp(lv) * d.hp * (el ? 2.5 : 1)); if (md) { m.tag = new T.Sprite(tagM[md]); m.tag.scale.set(1.5, .42, 1); m.tag.renderOrder = 7; m.tag.visible = false; G3.add(m.tag); }"),
+("mobs.push({ id: co && !co.host ? 0 : ++mid0, reg: cp.r, k, d, m, cp, lv, bk: 0,","mobs.push({ id: co && !co.host ? 0 : ++mid0, reg: cp.r, k, d, m, cp, lv, md, po: 0, pt: 0, ar: 0, bk: 0,"),
+("const killMob = m => { G3.remove(m.m.root, m.bg, m.fg);","const killMob = m => { if (m.m.tag) G3.remove(m.m.tag); G3.remove(m.m.root, m.bg, m.fg);"),
+# blows
+("const strikeMob = (m, dmg, kx, kz, heavy, col, q = {}) => { if (m.st === 'die') return; const cr = !q.far && R() < .12, airy = !m.gr && !m.big, d = Math.round(dmg * (cr ? 1.7 : 1) * (airy && !q.far ? 1.15 : 1) * (q.far ? 1 : rnd(.93, 1.07)));",
+ "const strikeMob = (m, dmg, kx, kz, heavy, col, q = {}) => { if (m.st === 'die') return; const now = clock.value; let block = false; if (!m.big && !q.far && !q.raw) { if (now - m.pt > 2.4) m.po = 0; m.pt = now; block = !heavy && (m.k === 'rust' && m.st === 'chase' && m.ar <= 0 && R() < .45); } const cr = !block && !q.far && R() < .10, airy = !m.gr && !m.big, d = Math.max(1, Math.round(dmg * (cr ? 1.6 : 1) * (airy && !q.far ? 1.12 : 1) * (q.far ? 1 : rnd(.93, 1.07) * gapOut(save.lv, m.lv)) * (block ? .2 : 1) * (m.md === 'plate' && !heavy ? .55 : 1)));"),
+("fx.crater","fx.crater") if False else ("if (m.big && m.st !== 'stun') { m.bk += (heavy ? 5 : 1.6) * (hero.form ? 1.2 : 1);","if (block) { b.copy(m.p); b.y += m.h; fx.ring(b, '#ffe2b0', 1.8, V(kx, 0, kz), .22); fx.burst(b, '#ffe2b0', 8, 7, .2); sfx.guard(); m.hp -= d; m.al = 12; num(b, 'صدّ', 'blk'); m.cd = Math.min(m.cd, m.t + .12); return; } if (m.big && m.st !== 'stun') { m.bk += q.bk ?? (heavy ? 5 : 1.6) * (hero.form ? 1.2 : 1);"),
+("if (!q.far) { hero.core = Math.min(100, hero.core + (heavy ? 5 : 2.4)); if (!E.stage().on) hero.ul = Math.min(100, hero.ul + (heavy ? 3.4 : 1.6)); } if (m.rm)","if (m.rm)"),
+("if (heavy) E.punch(.6); if (m.big) return; const w = m.k === 'golem' ? .42 : m.el ? .7 : 1; if (m.k === 'golem' && !heavy) return;",
+ "if (heavy) E.punch(.6); if (m.big) return; const w = m.k === 'golem' ? .42 : m.el ? .7 : 1; if (!q.far) { if (!heavy && m.gr && ++m.po > POISE[m.k] - (m.el ? 1 : 0) && m.ar <= 0) { m.po = 0; m.ar = m.el ? 2.2 : 1.5; m.st = 'chase'; m.t = 0; m.cd = .1; b.copy(m.p); b.y += m.h * 1.4; if (fx.star) fx.star(b, 2.4, '#fff1c0'); fx.ring(b, '#ffe08a', 2.6, null, .3); sfx.ting(.8); return; } if (m.ar > 0 && !q.launch && !q.slam) return; } if (m.k === 'golem' && !heavy) return;"),
+# what a fallen monster leaves
+("gain(Math.round((8 + l * 5) * k)); save.gl += Math.round((3 + l * 1.1) * k * rnd(.8, 1.3)); if (R() < (m.big ? 1 : .11)) { save.eat = Math.min(12, save.eat + (m.big ? 3 : 1)); toast('+ تمر'); }",
+ "gain(mobXp(save.lv, l, m.big ? m.cp.tr ? 6 : 34 : (m.el ? 3 : 1) * ({ golem: 1.7, rust: 1.3, scorp: 1.2, shade: 1.25 }[m.k] || 1))); save.gl += Math.round((2 + l * .4) * k * rnd(.8, 1.3)); hero.ul = Math.min(100, hero.ul + (mo.ulc > 0 ? 0 : m.el ? 4 : 1)); if (R() < (m.big ? 1 : m.el ? .3 : .05)) { if (save.eat < dates()) toast('+ تمر'); save.eat = Math.min(dates(), save.eat + (m.big ? 2 : 1)); } if (m.md === 'burst' && !m.rm) { hazard(m, m.p.x, m.p.z, 4.2, .9); }"),
+("if (know('mend')) hero.hp = Math.min(100, hero.hp + (m.big ? 20 : 4));","if (know('mend') && !dead) hero.hp = Math.min(100, hero.hp + (m.big ? 15 : m.el ? 5 : 2));"),
+("while (!capped() && save.lv < 80 &&","while (!capped() && save.lv < MAXLV &&"),
+("if (save.lv > was) { hero.hp = 100; toast(`المستوى ${save.lv}! ازدادت قوّتك وصحّتك`);","if (save.lv > was) { if (!dead) hero.hp = Math.min(100, hero.hp + 30); toast(`المستوى ${save.lv}! ازدادت قوّتك وصحّتك`);"),
+("s: 'لن يرتفع مستواك حتّى تكسر الختم. اذهب إلى أيّ مشكاةٍ مضيئة. خبرتك محفوظةٌ لك.'","s: ripe() ? 'اكسره عند أيّ مشكاةٍ مضيئة. خبرتك محفوظةٌ لك.' : 'لم ينضج الختم بعد. تابع القصّة حتّى ينادي.'"),
+])
+print('ok1')

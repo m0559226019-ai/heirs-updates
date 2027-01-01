@@ -1,0 +1,5 @@
+from h import *
+import json
+S=json.loads(PRO);S.update(q=7,act={},lv=4,rk=0,form=0,fl=0)
+G=Game(300,150,lvl=3,save=json.dumps(S));G.g.set_default_timeout(0);G.world();G.step(1,30)
+print(G.g.evaluate("""async()=>{const D=G.rpg.dbg,P=await import('./paths.js'),L=await import('./land.js'),o=[];for(const f of [0,1]){D.save().lv=f?60:4;D.save().rk=f?6:0;o.push('fly '+D.know('fly'));for(const[t,l]of[['m',D.MAIN],['s',D.SIDE]])l.forEach((q,i)=>q.s.forEach((s,j)=>{if(s.k!=='race')return;if(!f&&(q.lv||0)>14)return;const R=D.ringAt(s);let b=0,mx=0;for(let k=1;k<R.length;k++){mx=Math.max(mx,Math.hypot(R[k][0]-R[k-1][0],R[k][2]-R[k-1][2]));if(f){for(let u=0;u<=1;u+=.04){const x=R[k-1][0]+(R[k][0]-R[k-1][0])*u,y=R[k-1][1]+(R[k][1]-R[k-1][1])*u,z=R[k-1][2]+(R[k][2]-R[k-1][2])*u;if(y<L.landY(x,z)+.2){b++;break}}}else if(!P.clearWay([R[k-1][0],R[k-1][2]],[R[k][0],R[k][2]],.4))b++}if(b||!f||mx>45)o.push([t+i+'.'+j,s.a,s.at,'rings '+R.length,'blocked '+b,'gap '+mx.toFixed(0)].join(' '))}))}return o.join('\\n')}"""));print(G.err[:3]);G.end()

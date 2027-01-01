@@ -1,0 +1,7 @@
+async ()=>{const T=await import('three'),{colls,landY,PL}=await import('./land.js');const out={},ray=new T.Raycaster();G.scene.updateMatrixWorld(true);const ms=[];
+G.scene.traverse(m=>{if(!m.isMesh||m.isSkinnedMesh||!m.geometry||!m.geometry.attributes.position)return;if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();const s=m.isInstancedMesh?m.boundingSphere:m.geometry.boundingSphere;if(!s)return;const c=s.center.clone().applyMatrix4(m.matrixWorld),r=s.radius*m.matrixWorld.getMaxScaleOnAxis();if(r>260)return;ms.push([m,c,r])});
+const res=[];const O=new T.Vector3(),Dn=new T.Vector3();let seen=0;
+for(const [,l] of colls)for(const [x,z,r,h,t,y0] of l){const H=h-y0;const town=Object.keys(PL).find(k=>Math.hypot(PL[k].x-x,PL[k].z-z)<(PL[k].r||20)*1.75+12);if(!town||r<.95)continue;seen++;const near=ms.filter(q=>Math.hypot(q[1].x-x,q[1].z-z)<q[2]+r+2).map(q=>q[0]);if(!near.length)continue;const row=[];
+for(const u of [1,H*.35,H*.7,H*.95]){let ds=[];for(let a=0;a<8;a++){const an=a*.7854;O.set(x+Math.cos(an)*(r+6),y0+u,z+Math.sin(an)*(r+6));Dn.set(-Math.cos(an),0,-Math.sin(an));ray.set(O,Dn);ray.far=r+6;let d=1e9;for(const m of near){const i=ray.intersectObject(m,false);if(i.length)d=Math.min(d,i[0].distance)}ds.push(d>1e8?-1:r+6-d)}row.push([+u.toFixed(1),ds.map(v=>+v.toFixed(1))])}
+res.push([town,+(x-PL[town].x).toFixed(1),+(z-PL[town].z).toFixed(1),+r.toFixed(2),+H.toFixed(1),t?JSON.stringify(t).slice(0,30):0,row.map(q=>q[0]+':'+q[1].join(',')).join(' | ')])}
+return 'solids '+seen+'\n'+res.map(q=>q.join(' ')).join('\n')}

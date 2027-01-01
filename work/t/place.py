@@ -1,0 +1,14 @@
+import os; os.environ['GDIR']='/home/claude/work/v10'
+from h import *
+from fgt import S0
+import json
+G=Game(500,260,lvl=3,save=json.dumps(S0(62)));G.g.set_default_timeout(0);G.world();G.step(.5)
+r=G.ev("""(async()=>{const L=await import('./land.js'),D=G.rpg.dbg,pts=[];const add=(x,z,r)=>{if(isFinite(x)&&isFinite(z))pts.push([x,z,r])};
+for(const q of D.camps)add(q.x,q.z,q.beast?26:17);for(const q of D.chests||[])add(q.x??q.p?.x,q.z??q.p?.z,9);for(const q of D.stars||[])add(q.x??q.p?.x,q.z??q.p?.z,9);for(const q of D.npcs||[])add(q.x??q.p?.x,q.z??q.p?.z,12);for(const q of D.shr||[])add(q.x??q.p?.x,q.z??q.p?.z,14);for(const q of D.nests||[])add(q.x??q.p?.x,q.z??q.p?.z,14);
+const scan=(o,d)=>{if(!o||d>5||typeof o!=='object')return;if(Array.isArray(o)&&o.length===2&&typeof o[0]==='number'&&typeof o[1]==='number'&&Math.abs(o[0])>12&&Math.abs(o[0])<660&&Math.abs(o[1])<660)add(o[0],o[1],12);if(typeof o.x==='number'&&typeof o.z==='number')add(o.x,o.z,12);for(const k in o)scan(o[k],d+1)};for(const s of [D.SIDE,D.MAIN,D.acts])try{scan(s,0)}catch(e){}
+let sd=20270101;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;const gap=(x,z)=>{let d=1e9;for(const k in L.PL){const p=L.PL[k];d=Math.min(d,Math.hypot(x-p.x,z-p.z)-Math.max(12,p.r*1.45))}return d};
+const SZ={pillar:13,wall:24,arch:27,spires:15,ledge:16,boulder:6},MIX={valley:['ledge','ledge','wall','pillar','boulder','arch'],desert:['arch','wall','pillar','ledge','spires','boulder'],coast:['ledge','arch','pillar','boulder','wall'],tower:['spires','wall','pillar','ledge','arch'],frost:['spires','wall','wall','pillar','ledge'],void:['spires','spires','pillar','arch','wall']},out=[];
+const st=(x,z)=>Math.hypot(L.landY(x+5,z)-L.landY(x-5,z),L.landY(x,z+5)-L.landY(x,z-5))/10;
+for(let i=0;i<60000&&out.length<190;i++){const edge=i%3===0,a=R()*6.2832,x=edge?Math.max(-672,Math.min(672,Math.cos(a)*(620+R()*60)*1.2)):(R()-.5)*1260,z=edge?Math.max(-672,Math.min(672,Math.sin(a)*(620+R()*60)*1.2)):(R()-.5)*1260;const h=L.landY(x,z);if(h<2.2)continue;const rg=L.regionAt(x,z),M=MIX[rg],k=M[R()*M.length|0],s=(edge?1.2+R()*1.3:.55+R()*.75)*(k==='boulder'?1.3:1),r=SZ[k]*s;if(gap(x,z)<r+3)continue;if(L.roadD(x,z)<Math.min(88,r+5))continue;if(st(x,z)>1.1)continue;if(!edge&&k!=='ledge'&&k!=='boulder'&&h<8&&R()<.7)continue;if(pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<r+p[2]))continue;if(out.some(p=>Math.hypot(p[1]-x,p[3]-z)<(r+SZ[p[0]]*p[5])*(R()<.18?.62:1.7)))continue;let y=1e9;for(let j=0;j<8;j++){y=Math.min(y,L.landY(x+Math.cos(j*.785)*r*.5,z+Math.sin(j*.785)*r*.5))}out.push([k,+x.toFixed(1),+(Math.min(h,y+1.5)-.6*s).toFixed(2),+z.toFixed(1),+(R()*6.283).toFixed(2),+s.toFixed(2),rg])}
+return {out,n:pts.length}})()""")
+print(r['n'],len(r['out']));from collections import Counter;print(Counter(q[0]+' '+q[6] for q in r['out']).most_common(40));open('/home/claude/work/v10/cliffspots.js','w').write('export const SPOTS = '+json.dumps(r['out'],ensure_ascii=False,separators=(',',':'))+';\n');G.end()
