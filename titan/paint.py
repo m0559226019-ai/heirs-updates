@@ -1,0 +1,71 @@
+"""Paint for every material. Each brush gets an island and gives height (metres), colour, roughness, metal and glow for its texels."""
+from model import *
+OUT = lambda i, h=0., c=(1, 0, 1), r=.6, m=0., e=0.: [np.broadcast_to(np.asarray(v, float), (len(i.ys),) + ((3,) if k == 1 else ())).copy() for k, v in enumerate((h, c, r, m, e))]
+GOLD = [(0, '#5a2a08'), (.25, '#a8641c'), (.5, '#e2a238'), (.75, '#ffd070'), (1, '#fff2c0')]
+def gold(i, P, k=1.): n = noise(P, 30, 3); s = noise(P * [1, 1, 1], 140, 2, 3); return ramp(np.clip(.50 + (n - .5) * .5 + (s - .5) * .25, 0, 1) * k, GOLD), .30 + .22 * (s - .5) + .12 * n
+def lacquer(i, C, seed=0, trim=.020, fil=True, inset=None, rmax=.060, gems=1, glow=.0, wear=1., gem='#ffb040', engrave=False):
+    """an armour plate: painted field, raised rim with a cord, scrollwork in relief, a stone in the middle"""
+    st = i.st; ed = i.ed; P = i.P; h, c, r, m, e = OUT(i); n1 = noise(P, 7, 4); n2 = noise(P, 46, 3, 1); br = noise(np.stack([st[:, 0] * 14, st[:, 1] * 150, st[:, 0] * 0 + seed], 1), 1, 3); w = np.abs(i.border[:, 1]).max(); cen = np.clip(ed / max(.05, w), 0, 1)
+    c[:] = ramp(np.clip(.16 + .52 * cen ** .7 + (n1 - .5) * .55 + (br - .5) * .30, 0, 1), C); r[:] = .30 + .25 * (n2 - .5) + .10 * (1 - cen); scr = ss(.70, .74, noise(np.stack([st[:, 0] * 30 + st[:, 1] * 18, st[:, 1] * 260 - st[:, 0] * 90, st[:, 0] * 0 + 5 + seed], 1), 1, 2)) * ss(.45, .65, n1) * wear; c[:] = mixc(c, c * .45, scr * .7); h -= scr * .0006; r += scr * .2
+    dome = .010 * (1 - np.clip(1 - ed / .12, 0, 1) ** 2); h += dome * 0
+    t = trim; a = ed / t; cord = .5 + .5 * np.cos((np.where(np.abs(st[:, 1]) > .5 * w, st[:, 0], st[:, 1]) / (t * .62) + a * .5) * 2 * np.pi); ridge = np.clip(1 - ((a - .34) / .36) ** 2, 0, 1) ** .5; ridge2 = np.clip(1 - ((a - .90) / .13) ** 2, 0, 1) ** .5; h += t * (.26 * ridge * (.80 + .20 * cord) + .11 * ridge2) * (a > -.1); g = np.clip(ss(.80, .70, a) + ss(.76, .80, a) * ss(1.04, 1.0, a), 0, 1); g[a < 0] = 1; gc, gr = gold(i, P); gc = gc * (1 - .42 * (1 - cord) * (ridge > .2) * (a < .72))[:, None]
+    groove = ss(1.02, 1.08, a) * ss(1.34, 1.16, a); h -= groove * t * .05; c *= (1 - .60 * groove)[:, None]; e += groove * glow; lum = 0
+    if fil:
+        o = filigree(i.border, 1500, inset or t * 1.75, rmax, seed=seed, gems=gems); f = at(o['line'], o, st, .9); f2 = at(o['line'], o, st, 2.2); sh = at(o['line'], o, st, 5); q = ss(.38, .62, f)
+        if engrave: h -= f2 * .0022; c *= (1 - .55 * q)[:, None]; e += q * glow
+        else: h += f2 * .0034; c *= (1 - .42 * np.clip(sh * 1.6 - q, 0, 1))[:, None]; g = np.maximum(g, q)
+        ge = at(o['gem'], o, st, 1.2); s2 = at(o['gem'], o, st, 9); ring_ = ss(.06, .16, ge) * 0 + ss(.02, .14, s2) * ss(.55, .40, ge); g = np.maximum(g, np.where(ge < .5, ring_, 0)); h += .007 * np.sqrt(np.clip(s2 * 1.15, 0, 1)) * (ge > .3) + .0035 * ring_
+    c = mixc(c, gc, g); r = r * (1 - g) + gr * g; m[:] = g
+    if fil: k = ss(.5, .7, ge); c = mixc(c, hexc(gem) * (.65 + .7 * s2[:, None]), k); m *= 1 - k; r = r * (1 - k) + .10 * k; e = np.maximum(e, k * .9)
+    chip = ss(.60, .66, n2) * ss(.55, .70, n1) * (a < 1.2) * wear; c = mixc(c, c * .38, chip * .8); r += chip * .25; return h, c, np.clip(r, .08, 1), m, e
+def scales(i, q, R, D, C, gap='#160304', edge='#ff7a3a', big=1., seed=1, kind=dict(), rough=.42, belly=None, cloudy=.55, edgek=.55):
+    """a living hide: tiles over the skin, each with its own tint, a lit edge and a dark root"""
+    V, F = q.x['hi']; pts, rr, ft = scatter(V, F, R, seed); N = q.x['clay'].grad(pts); d = D(pts, N); d = norm(d - (d * N).sum(1, keepdims=True) * N); H, E, a, b, ID = tiles(i.P, pts, rr, d, N, **kind); rs = rr[np.maximum(ID, 0)]; rng = np.random.default_rng(seed); tint = rng.random(len(pts))[np.maximum(ID, 0)]; h = np.where(ID < 0, -.18, H) * rs * .62; n1 = noise(i.P, 5, 4); n2 = noise(i.P, 70, 2, 2)
+    t = np.clip(.30 + (tint - .5) * .42 + (n1 - .5) * cloudy + .26 * a + .10 * (1 - b * b), 0, 1); c = ramp(t, C); ee = ss(.20, .03, E) * (a > .1); c = mixc(c, hexc(edge) * (.55 + .6 * tint[:, None]), ee * edgek); dk = np.clip(ss(-.10, -.75, a) + (ID < 0) + ss(.07, .0, E) * .8, 0, 1); c = mixc(c, hexc(gap), dk * .85); keel = np.exp(-(b / .10) ** 2) * ss(-.4, .5, a); h += keel * rs * .045; c = c * (1 + .16 * keel)[:, None] * (.92 + .16 * n2)[:, None]; r = rough + .16 * (n2 - .5) + .30 * dk - .12 * ee; return h, c, np.clip(r, .1, 1), np.zeros(len(h)), np.zeros(len(h)), dict(a=a, b=b, E=E, ID=ID, rs=rs, tint=tint, n1=n1, n2=n2)
+def bellyplates(i, s, half, w=.075, C=('#3a1a08', '#8a5520', '#d8a860')):
+    """broad bands across the throat and belly: s = distance along, half = 0 at the middle .. 1 at the edge"""
+    f = s / w; k = np.floor(f); u = f - k; h = .010 * (u - .5) - .012 * np.exp(-((u - 1) / .07) ** 2); n = noise(i.P, 18, 3, 4); c = ramp(np.clip(.18 + .60 * u + (n - .5) * .5 - .25 * half, 0, 1), [(0, C[0]), (.5, C[1]), (1, C[2])]); c = mixc(c, hexc(C[0]) * .5, np.exp(-(np.minimum(u, 1 - u) / .06) ** 2) * .85); return h, c, .45 + .2 * (n - .5)
+def horn(i, C, ridges=9, glow=.7, tip=.55, rings=26, em='#ff7a20', seed=0):
+    a, b = i.ab[:, 0], i.ab[:, 1]; Q = np.stack([a * 9 + seed, np.cos(b * 2 * np.pi) * 1.2, np.sin(b * 2 * np.pi) * 1.2], 1); n1 = noise(Q, 1.4, 4); n2 = noise(Q * [1, 6, 6], 2.2, 3, 2); w = b * ridges + a * 1.3 + (n1 - .5) * .9; rd = np.abs(np.sin(np.pi * w)); rg = np.abs(np.sin(np.pi * (a * rings + (n1 - .5) * 1.2))) ** .5 * ss(.75, .25, a); h = .0050 * (rd ** .6 - 1) * (1 - .6 * a) + .0030 * (rg - 1) + .002 * (n2 - .5); t = np.clip(a * .95 + (n1 - .5) * .30 + (n2 - .5) * .16 - .10 * (1 - rd), 0, 1); c = ramp(t, C); c *= (.62 + .45 * rd ** .5)[:, None]; cr = ss(.30, .06, rd) * ss(tip - .25, tip + .15, a) * (.5 + n1); e = np.clip(cr * glow + ss(tip + .1, 1., a) * glow * .8, 0, 1); c = mixc(c, hexc(em), np.clip(cr, 0, 1) * .85); return h, c, np.clip(.46 + .3 * (n2 - .5) - .12 * a, .15, 1), np.zeros(len(a)), e
+def strands(i, C, seed=0, glow=.8, g0=.45, freq=22):
+    """a lock of mane or a tongue of flame: b goes round it, 0 and .5 are its two sharp sides"""
+    a, b = i.ab[:, 0], i.ab[:, 1]; f = np.abs((b * 2) % 1 - .5) * 2; side = np.floor(b * 2) % 2; S = lambda fr, lo, sd: noise(np.stack([b * 2 * fr + side * 50 + seed * 9.1, a * lo + seed * 3.7, side * 7 + a * 0 + sd], 1), 1, 1); wob = (S(3, 3, 1) - .5) * .16; q = lambda fr, lo, sd: noise(np.stack([(b * 2 + wob) * fr + side * 50 + seed * 9.1, a * lo + seed * 3.7, side * 7 + a * 0 + sd], 1), 1, 1); s1, s2, s3 = q(freq * .28, 2., 2), q(freq, 3., 3), q(freq * 2.7, 5., 4); s = .45 * s1 + .35 * s2 + .20 * s3; h = .016 * (s1 - .5) + .009 * (s2 - .5) + .004 * (s3 - .5) + .010 * (1 - f ** 2); t = np.clip(a * 1.02 - .02 + (s - .5) * .62 * (.4 + a), 0, 1); c = ramp(t, C); c *= (.55 + .85 * ss(.25, .75, s))[:, None]; c *= (1 - .35 * ss(.8, 1, f) * (1 - a))[:, None]; e = ss(g0, 1.0, t) * glow * (.55 + .8 * ss(.35, .7, s)); return h, np.clip(c, 0, 1.0), .62 - .1 * s, np.zeros(len(a)), np.clip(e, 0, 1)
+def goldwork(i, engr=10, seed=0, glow=0.):
+    a, b = i.ab[:, 0], i.ab[:, 1]; Q = np.stack([i.m2[:, 0], i.m2[:, 1], i.m2[:, 0] * 0 + seed], 1); c, r = gold(i, Q * 1.2 + seed); w = np.abs(np.sin(np.pi * a * engr)); z = np.abs(((b * 2) % 1) - .5) * 2; pat = ss(.16, .05, np.abs(w - z * .92)) * ss(0, .07, a) * ss(1, .93, a); h = -.0024 * pat; c = c * (1 - .30 * pat)[:, None]; n = noise(Q, 24, 3, 6); d = ss(.62, .80, n); c = mixc(c, c * .7, d * .5); return h, c, np.clip(r + .1 * d + .1 * pat, .1, 1), np.ones(len(a)), np.full(len(a), glow)
+def hoof(i, C=('#08060a', '#1c1418', '#453238'), em='#ff5a1a', seed=0):
+    a, b = i.ab[:, 0], i.ab[:, 1]; Q = np.stack([a * 5, np.cos(b * 6.283) * .8, np.sin(b * 6.283) * .8 + seed], 1); n = noise(Q, 2, 4); s = noise(Q * [.5, 9, 9], 2, 2, 1); rg = np.abs(np.sin(np.pi * (a * 7 + n * .8))); c = ramp(np.clip(.25 + (s - .5) * .9 + .35 * a + (n - .5) * .4, 0, 1), [(0, C[0]), (.5, C[1]), (1, C[2])]); v = noise(Q, 3.2, 3, 7); cr = ss(.045, .010, np.abs(v - .5)) * ss(.35, .85, a); c = mixc(c, hexc(em), cr * .9); return .0035 * (rg ** .5 - 1) + .003 * (s - .5) - .004 * cr, c, np.clip(.24 + .3 * (s - .5) + .2 * (n - .5), .08, 1), np.zeros(len(a)), cr * .9
+def eye(i, iris=('#fff6c8', '#ffb524', '#d23c06', '#3a0500'), slit=1):
+    P = i.P - i.P.mean(0); return OUT(i, 0, iris[1], .08, 0, 1)
+def tooth(i, C=('#6b4a2c', '#cdb68e', '#fff6e0')): a = i.ab[:, 0]; n = noise(np.stack([a * 3, i.ab[:, 1] * 12, a * 0], 1), 1.5, 3); return .001 * (n - .5), ramp(np.clip(a * 1.1 + (n - .5) * .4 + .1, 0, 1), [(0, C[0]), (.45, C[1]), (1, C[2])]), .26 + .2 * (n - .5), np.zeros(len(a)), np.zeros(len(a))
+def compose(M, brush, ao_tint=(.30, .13, .15), cav=1., out='/tmp', lift=.10):
+    """run the brushes, then shade the hollows, light the edges and make the relief"""
+    W, H = M.W, M.H; h = np.zeros((H, W), np.float32); rgb = np.zeros((H, W, 3), np.float32); r = np.full((H, W), .6, np.float32); m = np.zeros((H, W), np.float32); e = np.zeros((H, W), np.float32)
+    for k, i in M.isl.items(): o = brush(k, i); ix = (i.ys, i.xs); h[ix], rgb[ix], r[ix], m[ix], e[ix] = o[0], o[1], o[2], o[3], o[4]
+    say('painted'); inside = M.ID >= 0; d = np.ones((H, W), np.float32) * M.d
+    for i in M.isl.values(): d[i.ys, i.xs] = i.d
+    pad = lambda a, n=10: spread(a, inside, n); h = pad(h); B = lambda a, s_: cv2.GaussianBlur(a, (0, 0), s_); c1 = (h - B(h, 1.6)) * d; c2 = (h - B(h, 6)) * d; k = np.clip(c1 * .55, -.5, .5) + np.clip(c2 * .16, -.45, .40); f = np.where(k > 0, 1 + k * .9 * cav, 1 + k * 1.25 * cav); rgb = rgb * np.clip(f, .25, 1.7)[..., None]
+    ao = np.clip(M.ao, 0, 1) ** 1.15; t = np.array(ao_tint); w = ao[..., None]; rgb = rgb * (t * (1 - w) + w); N = np.zeros((H, W, 3), np.float32); N[inside] = norm(np.einsum('ij,ijk->ik', M.BC[inside], M.aN[M.aF[M.ID[inside]]])); rgb *= (1 + lift * N[..., 1])[..., None]; r = np.clip(r + (1 - ao) * .25, .05, 1)
+    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * .5 * d; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * .5 * d; n = np.dstack([-gx, -gy, np.ones_like(gx)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
+    for i in M.isl.values():  # what the clay had and the low mesh lost
+        if not i.free: continue
+        cl = i.p.x['clay']; P = cl.snap(i.P, 0, 3); g = cl.grad(P, cl.h * 1.2); lo = norm(np.einsum('ij,ijk->ik', i.w, M.aN[i.f])); T_ = np.einsum('ij,ijk->ik', i.w, M.T[i.f]); T_ = norm(T_ - (T_ * lo).sum(1, keepdims=True) * lo); B_ = np.cross(lo, T_) * M.sg[i.f[:, 0]][:, None]; q = np.stack([(g * T_).sum(1), (g * B_).sum(1), np.maximum(.2, (g * lo).sum(1))], 1); q = norm(q); x = n[i.ys, i.xs]; n[i.ys, i.xs] = norm(np.stack([q[:, 0] + x[:, 0], q[:, 1] + x[:, 1], q[:, 2] * x[:, 2]], 1))
+    rgb = spread(np.clip(rgb, 0, 1).astype(np.float32), inside, 12); n = spread(n.astype(np.float32), inside, 12); r = spread(r, inside, 12); m = spread(m, inside, 12); e = spread(e, inside, 12); M.maps = dict(rgb=rgb, n=n, r=r, m=m, e=np.clip(e, 0, 1), h=h); say('composed'); return M.maps
+def spread(a, inside, n):  # let the paint run a little past the edge of each island
+    a = a.copy(); k = inside.astype(np.float32); a[~inside] = 0
+    for _ in range(max(1, n // 2)):
+        w = cv2.blur(k, (5, 5)); b = cv2.blur(a if a.ndim == 2 else a, (5, 5)); new = (k == 0) & (w > 0)
+        if not new.any(): break
+        a[new] = (b[new].T / w[new]).T if a.ndim == 3 else b[new] / w[new]; k[new] = 1
+    return a
+
+def ivory(i, C=('#5a4038', '#b89a86', '#efe2cc', '#fffaf0'), line='#c98a2c', seed=0, trim=.010):
+    """smooth bone plates: warm shade at the root, clean light at the free edge, one thin gold line"""
+    P, ed, st = i.P, i.ed, i.st; s = np.clip((st[:, 0] - st[:, 0].min()) / np.ptp(st[:, 0]), 0, 1); n = noise(P, 11, 4, seed); g = noise(np.stack([st[:, 0] * 8, st[:, 1] * 90, st[:, 0] * 0 + seed], 1), 1, 3); t = np.clip(.18 + .72 * s ** .8 + (n - .5) * .34 + (g - .5) * .20, 0, 1); c = ramp(t, [(0, C[0]), (.32, C[1]), (.68, C[2]), (1, C[3])]); h = .0025 * (g - .5) + .004 * np.clip(ed / .012, 0, 1); a = ed / trim; ln = ss(1.25, 1.5, a) * ss(2.15, 1.9, a); gc, gr = gold(i, P); c = mixc(c, gc, ln * .9); h -= ln * .0014; c = c * (1 - .45 * ss(.9, .0, a) * (1 - s))[:, None]; return h, c, np.clip(.42 + .2 * (g - .5), .1, 1) * (1 - ln) + gr * ln, ln * 1., np.zeros(len(ed))
+
+def bladework(i, C, seed=0, em='#ff7a20'):
+    """a sword of lacquer: bright cutting edges, a gold spine, a thread of ember beside it, clean fields between"""
+    a, b = i.ab[:, 0], i.ab[:, 1]; w = np.abs(np.cos(2 * np.pi * b)) * 0 + np.abs(((b * 2) % 1) - .5) * 2; Q = np.stack([i.m2[:, 0], i.m2[:, 1], a * 0 + seed], 1); n = noise(Q, 7, 4); g = noise(np.stack([a * 5, b * 60, a * 0 + seed], 1), 1, 3); t = np.clip(.20 + .42 * a + .30 * w ** 2 + (n - .5) * .34 + (g - .5) * .22, 0, 1); c = ramp(t, C); gc, gr = gold(i, Q); sp = ss(.10, .055, w) * ss(1., .86, a); ed = ss(.88, .95, w); th = ss(.13, .155, w) * ss(.215, .19, w) * ss(.0, .06, a) * ss(.95, .7, a); dk = ss(.36, .16, w) * (1 - sp); c = c * (1 - .38 * dk)[:, None]; m = np.maximum(sp, ed * .9); c = mixc(c, gc, sp); c = mixc(c, gc * 1.1, ed * .85); c = mixc(c, hexc(em), th * .85); et = ss(.055, .02, np.abs(w - .70)) * ss(.04, .10, a) * ss(.92, .7, a); c = mixc(c, gc * .9, et * .75); m = np.maximum(m, et * .75); h = .0030 * sp - .0012 * th + .0012 * et + .0006 * (g - .5); return h, c, np.clip(.30 + .2 * (g - .5) + .05 * n, .1, 1) * (1 - m) + gr * m, m, th * .8 * (.5 + .5 * a)
+
+def leafplate(i, C, seed=0, trim=.0055):
+    """one pointed leaf of armour: dark at the root, clear at the point, a keel, a fine gold hem"""
+    st, ed = i.st, i.ed; s = np.clip((st[:, 0] - st[:, 0].min()) / np.ptp(st[:, 0]), 0, 1); w = np.abs(i.border[:, 1]).max(); n = noise(i.P, 14, 3, seed); g = noise(np.stack([st[:, 0] * 10, st[:, 1] * 130, st[:, 0] * 0 + seed], 1), 1, 3); kl = np.exp(-(st[:, 1] / (w * .10)) ** 2); t = np.clip(.10 + .74 * s ** .9 + (n - .5) * .24 + (g - .5) * .26 + .10 * kl, 0, 1); c = ramp(t, C); a = ed / trim; h = .0035 * np.clip(ed / .012, 0, 1) + .0022 * kl + .0010 * (g - .5); hem = ss(1.0, .75, a); gc, gr = gold(i, i.P); c = c * (1 - .45 * ss(2.6, 1.0, a) * (1 - hem))[:, None]; c = mixc(c, gc, hem); return h, c, np.clip(.30 + .24 * (g - .5), .1, 1) * (1 - hem) + gr * hem, hem, np.zeros(len(ed))

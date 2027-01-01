@@ -1,0 +1,33 @@
+"""the blade mantis: a duellist, upright, two long scythes, wings folded like a cloak of glass"""
+from bugkit import *
+LG = [((.10, 1.10, .16), (.56, 1.52, .52), (.80, .0, .92), 'hips'), ((.12, 1.06, -.08), (.70, 1.46, -.30), (1.02, .0, -.62), 'hips')]
+SP = [(0, .86, -1.10), (0, 1.02, -.66), (0, 1.08, -.18), (0, 1.16, .10), (0, 1.52, .28), (0, 1.96, .34), (0, 2.12, .38)]
+def clay(h=.010): k = int(np.ceil(.3 / h)); c = Clay((-k * h, .60, -1.35), (.3, 2.50, .75), h); a = c.add; a(SP, [.03, .115, .135, .100, .062, .085, .050], 0, [(1, 1)] * 4 + [(.9, 1)] * 3, n=60, name='trunk'); a([(0, 2.16, .38), (0, 2.22, .44), (0, 2.12, .54), (0, 2.03, .58)], [.055, .070, .050, .024], .03, [(1.5, .9), (1.6, .9), (1.1, 1), (1, 1)], n=16, name='head'); return c.smooth(1)
+def parts(c):
+    L = []; add = put(L); S = Sleeve(c, SP, reach=.4); bl = lambda P, w, bn, nm, both=1, th=.24, up=(0, 1, .2), mat='plate', n=12, **x: add(blade(P, w, th, n, up, mat, bn, nm), both, **x)
+    t = np.linspace(0, 1, 6)[:, None]; v = np.linspace(-1, 1, 11)[None]; av = np.abs(v)
+    for i, u in enumerate(np.linspace(.40, .04, 7)): add(lay(S, u - t * .075 - .02 * (1 - av) * t, np.pi + v * 1.6, .006 + .03 * t ** 1.4, .010, .007, mat='bone', bone='hips' if u > .22 else 'tl0', name=f'bl{i}'), 0, key='bl%d' % (i % 3))
+    for i, u in enumerate((.95, .84, .73, .62, .52)): add(tile(S, u, u - .13, 0, 1.3, (.010, .050), 7, 9, tip=2.2, keel=.024, thick=.012, rim=.008, mat='plate', bone='chest' if u > .56 else 'hips', name=f'th{i}'), 0, trim=.008, rmax=.024); add(tile(S, u - .02, u - .13, np.pi, 1.0, (.008, .030), 7, 7, tip=2.2, keel=.018, thick=.010, rim=.007, mat='bone', bone='chest' if u > .56 else 'hips', name=f'tf{i}'), 0)
+    # head: a wedge with great slanted eyes, a crown of two horns, long feelers
+    bl([(0, 2.02, .60), (0, 2.16, .56), (0, 2.28, .46), (0, 2.38, .30)], [.03, .075, .070, 0], 'head', 'face', 0, .4, (0, .5, 1)); e = ball((0, 0, 0), .070, 14, 9, 'eye', 'head', 'eye', (.42, .60, 1.05)); e.V = e.V @ rotm((1, 0, 0), -.7).T @ rotm((0, 0, 1), -.5).T + A(.098, 2.205, .455); add(e, 1); bl([(.05, 2.26, .46), (.13, 2.40, .38), (.17, 2.60, .22), (.15, 2.80, .06)], [.024, .036, .026, 0], 'head', 'crown', 1, .5, (0, .3, 1), 'horn'); bl([(.02, 2.04, .59), (.055, 1.96, .64), (.018, 1.88, .66)], [.018, .022, 0], 'jaw', 'fang', 1, .5, (0, 0, 1), 'horn', 8); add(sweep([(.03, 2.27, .50), (.12, 2.52, .62), (.30, 2.70, .52), (.52, 2.72, .28)], [.010, .008, .006, 0], n=16, sides=5, mat='gold', bone='head', name='feeler'), 1, flex=.6)
+    # the scythes: arm, forearm folded, then a blade as long as he is tall
+    P0, P1, P2 = A(.09, 1.90, .40), A(.36, 1.46, .62), A(.44, 2.02, .92); add(seg_([P0, (P0 + P1) / 2 + A(.03, .02, .03), P1], [.05, .080, .050], 'arL', 'arma'), 1); add(seg_([P1, (P1 + P2) / 2 + A(.01, .0, .05), P2], [.05, .088, .055], 'foL', 'armb'), 1); [add(blade([tuple(P1 + (P2 - P1) * q + A(0, -.02, .07)), tuple(P1 + (P2 - P1) * q + A(0, .02, .17)), tuple(P1 + (P2 - P1) * q + A(0, .10, .24))], [.026, .026, 0], .5, 5, (1, 0, 0), 'horn', 'foL', 'prick'), 1) for q in (.25, .45, .65, .85)]
+    bl([tuple(P2 + A(0, .06, -.05)), tuple(P2 + A(.02, .10, .16)), tuple(P2 + A(.04, -.16, .52)), tuple(P2 + A(.03, -.66, .74)), tuple(P2 + A(0, -1.16, .72))], [.05, .125, .130, .090, 0], 'haL', 'scythe', 1, .13, (1, 0, 0), 'crystal', 20, hard=1); bl([tuple(P2 + A(0, .05, 0)), tuple(P2 + A(0, .20, -.10)), tuple(P2 + A(0, .42, -.14))], [.05, .055, 0], 'haL', 'crown', 1, .4, (1, 0, 0), 'horn', 8)
+    # wings: a hard outer pair, a clear inner pair
+    for k, (p, w, bn, nm, mat) in enumerate([([(.08, 1.30, .06), (.20, 1.34, -.40), (.24, 1.18, -.98), (.14, .96, -1.52)], [.05, .150, .170, 0], 'waL', 'case', 'plate'), ([(.06, 1.32, .02), (.34, 1.46, -.50), (.52, 1.36, -1.16), (.50, 1.16, -1.72)], [.04, .20, .24, 0], 'wbL', 'glass', 'wing')]): add(blade(p, w, .06 if k else .16, 16, (.45, 1, 0) if k else (.7, .8, 0), mat, bn, nm), 1, hard=k == 0)
+    for i, (h, k, f, p) in enumerate(LG): leg(add, i, h, k, f, .056, 3)
+    [bl([(.10, 1.16 - .06 * i, .02 - .08 * i), (.24, 1.24 - .06 * i, -.10 - .10 * i), (.32, 1.42 - .08 * i, -.26 - .12 * i)], [.03, .04, 0], 'hips', 'prick', 1, .4, (0, 1, 0), 'horn', 7) for i in range(3)]; return L
+B = bugbones(LG, [('hips', None, (0, 1.08, -.06)), ('chest', 'hips', (0, 1.20, .14)), ('neck', 'chest', (0, 2.00, .35)), ('head', 'neck', (0, 2.12, .40)), ('jaw', 'head', (0, 2.06, .54)), ('tl0', 'hips', (0, 1.06, -.34))], [(n + s, p + s if len(p) == 2 else p, tuple(A(*v) * A(q, 1, 1))) for s, q in (('L', 1), ('R', -1)) for n, p, v in [('ar', 'chest', (.09, 1.90, .40)), ('fo', 'ar', (.36, 1.46, .62)), ('ha', 'fo', (.44, 2.02, .92)), ('wa', 'hips', (.08, 1.30, .06)), ('wb', 'hips', (.06, 1.32, .02))]])
+def start(n, V):
+    if n == 'head': return {'head': 1.}
+    y, z = V[:, 1], V[:, 2]; k = ss(1.12, 1.32, y); q = ss(1.94, 2.06, y); w = ss(-.24, -.46, z) * (1 - k); return dict(neck=q, chest=k * (1 - q), hips=(1 - k) * (1 - w), tl0=w)
+CR = [(0, '#120e26'), (.3, '#2c2458'), (.55, '#5a4aa0'), (.8, '#a08ae8'), (1, '#ece4ff')]
+P = Pal(CR=CR, HD=[(0, '#0c0a18'), (1, '#2a2448')], HN=[(0, '#241a40'), (.4, '#6a50b0'), (.75, '#b8a0ff'), (1, '#ffffff')], XT=[(0, '#5a3ad0'), (.4, '#a88cff'), (.75, '#e0d4ff'), (1, '#ffffff')], BN=('#4a4460', '#a49cc0', '#e8e4f4', '#ffffff'), EY=[(0, '#ffffff'), (.35, '#e8dcff'), (.7, '#9a6aff'), (1, '#3a1a90')], EM='#b79cff', gem='#e0d0ff', glow=.55, xe=.14)
+hide = lambda k, i, sd: scales(i, i.p, lambda Q_: np.full(len(Q_), .028), lambda Q_, N: np.tile(A(0, 0, -1), (len(Q_), 1)), P.HD, edge='#7a68c0')
+def extra(k, i, sd):
+    if i.mat == 'wing':
+        a, b = i.ab[:, 0], i.ab[:, 1]; f = (np.abs((b * 2) % 1 - .5) * 2) * np.where((b * 4) % 2 < 1, 1, -1); q = np.stack([a * 1.7, f * .42 * np.sin(np.pi * np.clip(a, .02, 1)), a * 0 + sd], 1); e, idc, _ = vorc(q + (noise(q, 6, 2)[:, None] - .5) * .05, 9, 3); v = ss(.10, .02, e); n = noise(q, 4, 3); c = ramp(np.clip(.35 + a * .5 + (n - .5) * .5 + (idc - .5) * .2, 0, 1), [(0, '#3a2c7a'), (.5, '#8a78e0'), (.8, '#c8bcff'), (1, '#ffffff')]); c = mixc(c, hexc('#1c1440'), v * .7); return .002 * v, c, .16 + .1 * n, np.zeros(len(a)), .16 * v + .12 * ss(.7, 1, a)
+if __name__ == '__main__':
+    c = clay(); L = parts(c); S = [(c, 'body', 1800, None)]
+    if '-l' in sys.argv: look_(S, L, 'ma', [(.55, .12), (1.4, .05), (0, .05), (2.6, .25)], (0, 1.3, -.1), 6.8); sys.exit()
+    build('mant', B, S, L, start, paintall(P, hide, extra), dens=dict(body=.6, plate=1.1, scythe=1.4, glass=1.), size=2048, eyes=[(s * .115, 2.215, .48) for s in (1, -1)], tint=(.24, .20, .42), lod='.85,.35,.10', meta=feet(LG))
