@@ -1,0 +1,5 @@
+import gzip,numpy as np,cv2,json
+b=gzip.decompress(open('/home/claude/work/v10/m/land.bin','rb').read()); M=1121; m=M*M; h=np.frombuffer(b[:m*4],np.float32).reshape(M,M); c=np.frombuffer(b[m*4:m*8],np.uint8).reshape(M,M,4)[...,:3][...,::-1].astype(float); w1=np.frombuffer(b[m*12:m*13*1+m*12-m*9] if 0 else b[m*12:m*16],np.uint8).reshape(M,M,4); rk=np.frombuffer(b[m*8:m*12],np.uint8).reshape(M,M,4)[...,2::-1].astype(float)
+print(h.min(),h.max(),np.percentile(h,[5,25,50,75,95])); gy,gx=np.gradient(h,3.125); sl=np.hypot(gx,gy); r=np.clip((sl-.6)/.45,0,1)[...,None]; im=c*(1-r)+rk*r; L=np.clip(.75+(gx+gy)*-.45,.25,1.35)[...,None]; im=im*L; im[h<0]=[150,120,50]; p=w1[...,0:1]/255.; im=im*(1-p*.6)+np.array([120,180,220])*p*.6
+for k,q in json.load(open('pl.json')).items(): x=int((q['x']+1750)/3.125); z=int((q['z']+1750)/3.125); cv2.circle(im,(x,z),int(q['r']/3.125)+3,(0,0,255),2); print(k,round(q['y'],1),end=' ')
+cv2.imwrite('/tmp/map.jpg',np.clip(im,0,255).astype(np.uint8)); print((sl>1.05).mean(),(h>120).mean())
